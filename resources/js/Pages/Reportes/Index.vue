@@ -20,8 +20,8 @@ const urlCsv = (tipo) => route('reportes.exportar', { tipo, formato: 'csv' });
             </div>
         </div>
 
-        <div class="row">
-            <div v-for="reporte in reportes" :key="reporte.tipo" class="col-xl-3 col-md-6">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-5">
+            <div v-for="reporte in reportes" :key="reporte.tipo" class="col">
                 <div class="card card-height-100">
                     <div class="card-header border-0 text-center py-4" :class="`bg-soft-${reporte.color}`">
                         <i class="mdi" :class="[reporte.icono, `text-${reporte.color}`]" style="font-size: 3rem" />

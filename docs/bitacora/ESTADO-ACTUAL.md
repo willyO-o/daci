@@ -49,6 +49,8 @@ permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplica
 y codificación del CSV automáticos en todas las importaciones; corregido el desfase de 32 min en fechas de XLSX. 238 pruebas.
 2026-11-03: **Consulta de evidencias** (D-041): artículos por IMEI, serie, CUD, código, descripción o recojo;
 auditada (`consulta_evidencias`, `detalle_articulo_evidencia`); permiso `consultas.evidencias` sólo del administrador. 243 pruebas.
+2026-11-03: Reportes › **Vehículos** (D-042): placa, personas por tipo (RUAT, BSISA, SOAT, ANH, ITB), CUD,
+carguíos e inspecciones; reimportable. 245 pruebas.
 
 ## Módulos
 

@@ -617,3 +617,10 @@ patrón que las demás consultas (filtro, 4 caracteres, carga al bajar, identifi
 `consultas.evidencias` sólo para el administrador; quien lo tiene ve las fotos del artículo, no los documentos internos.
 
 Detalle: `2026-11-03-consulta-evidencias.md`.
+
+## D-042 · Reporte de vehículos reimportable (2026-11-03)
+
+**Decisión:** una fila por vehículo con las columnas de «Importar Vehículos» primero (se puede volver a importar), las
+personas agrupadas por tipo en columnas fijas (RUAT, BSISA, SOAT, ANH, ITB) y un resumen de carguíos e inspecciones
+(conteo y último). **Descartado:** una fila por vinculación (repetiría el vehículo) y exportar los carguíos completos
+aquí (ya se importan aparte y pueden ser muchos).

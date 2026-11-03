@@ -96,6 +96,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número |
 | `GET/POST /vehiculos/importar`, `POST …/carguios/importar`, `POST …/inspecciones/importar` | `vehiculos.*.importar.*` | `Importar/Vehiculos` (pestañas) | `importar.vehiculos` | ✅ |
 | (nuevo) `GET/POST /evidencias/importar`, `GET …/plantilla` | `evidencias.importar.*` | `Importar/Evidencias` | `importar.evidencias` | ✅ D-040 |
+| (nuevo) Reporte de vehículos | `reportes.exportar?tipo=vehiculos` | `Reportes/Index` (tarjeta Vehículos) | `reportes.exportar` | ✅ D-042 |
 | Todas: separador del CSV por la primera línea | Separador y codificación automáticos (varias líneas, sin contar lo que va entre comillas; Windows-1252) | — | 🔧 D-040 |
 | `GET /reportes` | `reportes.index` | `Reportes/Index` | `reportes.exportar` | 🔧 sólo muestra lo que funciona (CSV) |
 | `GET /reportes/exportar` | `reportes.exportar` | CSV en streaming | `reportes.exportar` | 🔧 «Registro criminal» y «Personas» fallaban en el anterior |
