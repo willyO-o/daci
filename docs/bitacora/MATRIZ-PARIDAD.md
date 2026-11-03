@@ -95,6 +95,8 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET/POST /personas/importar`, `GET …/plantilla` | `personas.importar.*` | `Importar/Personas` (oculto en el menú, como antes) | `importar.personas` | 🔧 detecta el delimitador |
 | `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número |
 | `GET/POST /vehiculos/importar`, `POST …/carguios/importar`, `POST …/inspecciones/importar` | `vehiculos.*.importar.*` | `Importar/Vehiculos` (pestañas) | `importar.vehiculos` | ✅ |
+| (nuevo) `GET/POST /evidencias/importar`, `GET …/plantilla` | `evidencias.importar.*` | `Importar/Evidencias` | `importar.evidencias` | ✅ D-040 |
+| Todas: separador del CSV por la primera línea | Separador y codificación automáticos (varias líneas, sin contar lo que va entre comillas; Windows-1252) | — | 🔧 D-040 |
 | `GET /reportes` | `reportes.index` | `Reportes/Index` | `reportes.exportar` | 🔧 sólo muestra lo que funciona (CSV) |
 | `GET /reportes/exportar` | `reportes.exportar` | CSV en streaming | `reportes.exportar` | 🔧 «Registro criminal» y «Personas» fallaban en el anterior |
 | `GET /reportes/formulario/{tipo}` | `reportes.formulario` | — | — | ➖ sin enlace y sin filtros implementados en el anterior |
@@ -148,3 +150,5 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | Registrar el recojo por el ciudadano | Detalle › «Registrar recojo» (nombre, CI, celular, fecha, funcionario, observaciones, acta) | `evidencias.recojo` | ✅ D-039 |
 | Filtrar por recojo | Listado › «Recojo» (por entregar / recogidos) | `evidencias.listar` | ✅ D-039 |
 | Guía del formulario de registro | Formulario › ícono de ayuda (`guiaFormularioEvidencia`) | `evidencias.crear` / `editar` | ✅ |
+| Importación masiva | Importar › Importar Evidencias (CSV/XLSX, una fila por artículo, todo o nada) | `importar.evidencias` | ✅ D-040 |
+| Consulta (auditada) | Consultas › Consultar Evidencias (artículos por IMEI, serie, CUD, código, descripción, recojo) | `consultas.evidencias` | ✅ D-041 |

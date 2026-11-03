@@ -62,6 +62,12 @@ export const navegacion = [
                 activo: ['consultas.faltas-contravenciones', 'faltas-contravenciones.showByCodigo'],
                 permiso: 'consultas.faltas_contravenciones',
             },
+            {
+                etiqueta: 'Consultar Evidencias',
+                icono: 'mdi mdi-archive-search-outline',
+                ruta: 'consultas.evidencias',
+                permiso: 'consultas.evidencias',
+            },
         ],
     },
     {
@@ -189,6 +195,7 @@ export const navegacion = [
                     { etiqueta: 'Importar Mandamientos', ruta: 'importar.mandamientos.index', permiso: 'importar.mandamientos' },
                     { etiqueta: 'Importar Telefonos', ruta: 'telefonos.importar.index', permiso: 'importar.telefonos' },
                     { etiqueta: 'Importar Vehículos', ruta: 'vehiculos.importar.index', permiso: 'importar.vehiculos' },
+                    { etiqueta: 'Importar Evidencias', ruta: 'evidencias.importar.index', permiso: 'importar.evidencias' },
                 ],
             },
         ],

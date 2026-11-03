@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Archivos de Evidencias, siempre desde el disco PRIVADO (no tienen URL pública). Ver pide `evidencias.ver` (ruta) y,
+ * Archivos de Evidencias, siempre desde el disco PRIVADO (no tienen URL pública). Ver pide `evidencias.ver` o
+ * `consultas.evidencias` (ruta: las fotos se ven también en la Consulta de evidencias) y,
  * si es un documento interno (acta, comprobante, documento), además `evidencias.documentos`.
  */
 class EvidenciaArchivoController extends Controller

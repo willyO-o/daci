@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Caso;
 use App\Models\Evidencia;
+use App\Models\EvidenciaArticulo;
 use App\Models\Imei;
 use App\Models\Mandamiento;
 use App\Models\Persona;
@@ -77,6 +78,11 @@ class AccesosConsultados
             $registro instanceof Imei => ['IMEI '.$registro->imei, null],
             $registro instanceof Vehiculo => ['Vehículo placa '.$registro->placa, null],
             $registro instanceof Evidencia => ['Evidencia '.($registro->codigo ?? '#'.$registro->getKey()), route('evidencias.show', $registro->getKey())],
+            $registro instanceof EvidenciaArticulo => [
+                trim(implode(' · ', array_filter([$registro->tipo?->nombre, trim("{$registro->marca} {$registro->modelo}") ?: $registro->descripcion, $registro->imei_1 ? "IMEI {$registro->imei_1}" : $registro->numero_serie])))
+                    .' — evidencia '.($registro->evidencia?->codigo ?? '#'.$registro->evidencia_id),
+                $registro->evidencia ? route('evidencias.show', $registro->evidencia_id) : null,
+            ],
             $registro instanceof Caso => ['Caso '.$registro->codigo, route('casos.show', $registro->getKey())],
             default => [class_basename($registro).' #'.$registro->getKey(), null],
         };

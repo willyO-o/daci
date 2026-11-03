@@ -93,13 +93,15 @@ const importar = async () => {
             total: data.total,
             importadas: data.importadas,
             errores: data.errores ?? [],
+            avisos: data.avisos ?? [],
         };
         emit('importado', data);
         quitar();
     } catch (err) {
         const datosError = err.response?.data ?? {};
         const mensaje = datosError.errors?.archivo?.[0] ?? (typeof datosError.errors === 'string' ? datosError.errors : null) ?? datosError.error ?? datosError.message ?? 'No se pudo procesar el archivo.';
-        resultado.value = { tipo: 'danger', mensaje };
+        // Una importación rechazada por filas con errores trae la lista para corregir el archivo.
+        resultado.value = { tipo: 'danger', mensaje, errores: datosError.errores ?? [], avisos: datosError.avisos ?? [] };
     } finally {
         enviando.value = false;
     }
@@ -156,13 +158,16 @@ const importar = async () => {
                                 Filas leídas: {{ cifra(resultado.total) }} · Importadas: {{ cifra(resultado.importadas) }}
                             </span>
                         </div>
+                        <ul v-if="resultado.avisos?.length" class="small text-muted ps-3 mb-2">
+                            <li v-for="aviso in resultado.avisos" :key="aviso">{{ aviso }}</li>
+                        </ul>
                         <template v-if="resultado.errores?.length">
                             <h6 class="mt-3 mb-2">Errores encontrados:</h6>
-                            <div class="table-responsive" style="max-height: 260px">
+                            <div class="table-responsive" style="max-height: 320px">
                                 <table class="table table-sm align-middle mb-0">
                                     <thead class="table-light"><tr><th>Fila</th><th>Nombre</th><th>Error</th></tr></thead>
                                     <tbody>
-                                        <tr v-for="error in resultado.errores" :key="`${error.fila}-${error.nombre}`">
+                                        <tr v-for="(error, indice) in resultado.errores" :key="`${indice}-${error.fila}`">
                                             <td class="cifra">{{ error.fila }}</td><td>{{ error.nombre }}</td><td class="text-danger small">{{ error.error }}</td>
                                         </tr>
                                     </tbody>

@@ -51,8 +51,11 @@ const eliminar = async (evidencia) => {
 <template>
     <div>
         <PageHeader titulo="Evidencias" :migas="[{ etiqueta: 'Evidencias' }]">
-            <template v-if="puede('evidencias.crear')" #acciones>
-                <Link :href="route('evidencias.create')" class="btn btn-primary"><i class="ri-add-line align-middle me-1" /> Nueva evidencia</Link>
+            <template v-if="puede('evidencias.crear') || puede('importar.evidencias')" #acciones>
+                <div class="d-flex gap-2">
+                    <Link v-if="puede('importar.evidencias')" :href="route('evidencias.importar.index')" class="btn btn-soft-secondary"><i class="ri-upload-2-line align-middle me-1" /> Importar</Link>
+                    <Link v-if="puede('evidencias.crear')" :href="route('evidencias.create')" class="btn btn-primary"><i class="ri-add-line align-middle me-1" /> Nueva evidencia</Link>
+                </div>
             </template>
         </PageHeader>
 

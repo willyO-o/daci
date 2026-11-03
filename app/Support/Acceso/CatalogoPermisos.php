@@ -57,6 +57,7 @@ final class CatalogoPermisos
                     'consultas.mandamientos' => 'Consultar mandamientos',
                     'consultas.registro_criminal' => 'Consultar registro criminal',
                     'consultas.faltas_contravenciones' => 'Consultar faltas y contravenciones',
+                    'consultas.evidencias' => 'Consultar evidencias (artículos por IMEI, serie, CUD…)',
                 ],
             ],
             'registro_criminal' => [
@@ -158,6 +159,7 @@ final class CatalogoPermisos
                     'importar.personas' => 'Importar personas',
                     'importar.telefonos' => 'Importar teléfonos e IMEIs',
                     'importar.vehiculos' => 'Importar vehículos, carguíos e ITV',
+                    'importar.evidencias' => 'Importar evidencias y sus artículos',
                 ],
             ],
             'reportes' => [
@@ -239,8 +241,12 @@ final class CatalogoPermisos
             // da desde Seguridad › Roles y permisos.
             ...array_fill_keys(self::permisosDe('casos'), [self::ROL_ADMINISTRADOR]),
 
-            // 2026-11-02: Evidencias (D-038), por ahora sólo el administrador.
+            // 2026-11-02: Evidencias (D-038), por ahora sólo el administrador. Incluye `consultas.evidencias`
+            // (2026-11-03, D-041): `permisosDe()` suma la consulta del módulo.
             ...array_fill_keys(self::permisosDe('evidencias'), [self::ROL_ADMINISTRADOR]),
+
+            // 2026-11-03: importación masiva de evidencias (D-040), sólo el administrador.
+            'importar.evidencias' => [self::ROL_ADMINISTRADOR],
         ];
     }
 

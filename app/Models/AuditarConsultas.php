@@ -49,7 +49,13 @@ class AuditarConsultas extends Model
         return UbicacionIp::buscar($this->ip_usuario);
     }
 
-    public static function registrar($user, $modulo, $request)
+    /**
+     * Búsqueda nueva en una pantalla de Consultas, con su `identificador` (los detalles que se abran después se suman a
+     * ella). `$extra`: otros criterios de la pantalla (p. ej. el estado de recojo en Evidencias).
+     *
+     * @param  array<string, mixed>  $extra
+     */
+    public static function registrar($user, $modulo, $request, array $extra = [])
     {
 
         $agent = new Agent;
@@ -62,6 +68,7 @@ class AuditarConsultas extends Model
                 'busqueda' => $request->get('search'),
                 'fecha_inicio' => $request->get('fecha_inicio'),
                 'fecha_fin' => $request->get('fecha_fin'),
+                ...$extra,
             ],
             'cantidad_resultados' => $request->get('cantidad_resultados', 0),
             'ip_usuario' => request()->ip(),
@@ -114,6 +121,8 @@ class AuditarConsultas extends Model
         'consulta_mandamientos' => 'Consulta de mandamientos',
         'consulta_registros' => 'Consulta de registro criminal',
         'consulta_faltas_contravenciones' => 'Consulta de faltas y contravenciones',
+        'consulta_evidencias' => 'Consulta de evidencias',
+        'detalle_articulo_evidencia' => 'Detalle de artículo de evidencia',
         'listado_mandamientos' => 'Búsqueda en Mandamientos',
         'listado_registro_criminal' => 'Búsqueda en Registro Criminal',
         'listado_faltas_contravenciones' => 'Búsqueda en Faltas y Contravenciones',

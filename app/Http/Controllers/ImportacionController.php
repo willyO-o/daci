@@ -6,6 +6,8 @@ use App\Models\Cargio;
 use App\Models\Caso;
 use App\Models\Delito;
 use App\Models\EstacionServicio;
+use App\Models\Evidencia;
+use App\Models\EvidenciaArticulo;
 use App\Models\Imei;
 use App\Models\ImeiTelefono;
 use App\Models\InspeccionTecnica;
@@ -13,9 +15,12 @@ use App\Models\Juzgado;
 use App\Models\Mandamiento;
 use App\Models\Persona;
 use App\Models\Telefono;
+use App\Models\TipoArticulo;
 use App\Models\TipoMandamiento;
 use App\Models\Vehiculo;
 use App\Models\VehiculoCaso;
+use App\Support\Evidencias\ImportacionEvidencias;
+use App\Support\Evidencias\ReglasEvidencia;
 use App\Support\LectorTabular;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +61,18 @@ class ImportacionController extends Controller
             'totalVehiculos' => Vehiculo::count(),
             'totalCargios' => Cargio::count(),
             'totalInspecciones' => InspeccionTecnica::count(),
+        ]);
+    }
+
+    public function indexEvidencias(): Response
+    {
+        return Inertia::render('Importar/Evidencias', [
+            'totalEvidencias' => Evidencia::count(),
+            'totalArticulos' => EvidenciaArticulo::query()->whereHas('evidencia')->count(),
+            'tipos' => TipoArticulo::query()->where('estado', 'ACTIVO')->orderBy('nombre')->get(['nombre', 'grupo']),
+            'grupos' => ReglasEvidencia::GRUPOS,
+            'columnas' => ImportacionEvidencias::cabecerasSugeridas(),
+            'maxFilas' => ImportacionEvidencias::MAX_FILAS,
         ]);
     }
 
@@ -408,7 +425,78 @@ class ImportacionController extends Controller
         });
     }
 
+    // ---------------------------------------------------------------- Evidencias
+
+    /**
+     * Plantilla CSV de evidencias: UNA FILA POR ARTÍCULO; las filas con el mismo CÓDIGO son una sola evidencia.
+     * Separador `;` y BOM UTF-8, para que Excel en español la abra en columnas y con las tildes bien.
+     */
+    public function plantillaEvidencias(): StreamedResponse
+    {
+        $fecha = now()->subDay()->format('d/m/Y');
+        $filas = [
+            ['CODIGO', 'CUD', 'FECHA', 'HORA', 'LUGAR', 'DETALLE LUGAR', 'DIVISION', 'FUNCIONARIO RESPONSABLE', 'NUMERO ACTA', 'OBSERVACIONES EVIDENCIA', 'TIPO', 'DESCRIPCION', 'MARCA', 'MODELO', 'COLOR', 'IMEI 1', 'IMEI 2', 'NUMERO SERIE', 'CANTIDAD', 'UNIDAD MEDIDA', 'ESTADO FISICO', 'OBSERVACIONES'],
+            ['EVD-001', '', $fecha, '14:30', 'ZONA SUR, CALLE 21', '', '', 'SGTO. JUAN PEREZ', 'ACTA-15', '', 'TELÉFONO CELULAR', '', 'SAMSUNG', 'GALAXY A12', 'NEGRO', '356938035643809', '', '', '', '', 'BUENO', 'PANTALLA ROTA'],
+            ['EVD-001', '', $fecha, '14:30', 'ZONA SUR, CALLE 21', '', '', 'SGTO. JUAN PEREZ', 'ACTA-15', '', 'MATERIAL', 'CABLE DE COBRE', '', '', '', '', '', '', '12,5', 'KG', '', ''],
+        ];
+
+        return response()->streamDownload(function () use ($filas) {
+            $salida = fopen('php://output', 'w');
+            fwrite($salida, "\xEF\xBB\xBF");
+            foreach ($filas as $fila) {
+                fputcsv($salida, $fila, ';');
+            }
+            fclose($salida);
+        }, 'plantilla_evidencias.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
+    }
+
+    /**
+     * Evidencias con sus artículos (CSV o Excel; el separador del CSV se detecta solo). «Todo o nada»: si una fila
+     * tiene un error no se guarda ninguna y se devuelven todos los errores con su fila ({@see ImportacionEvidencias}).
+     */
+    public function storeEvidencias(Request $request, ImportacionEvidencias $importacion): JsonResponse
+    {
+        $hoja = $this->hojas($this->validarArchivo($request, ['csv', 'xlsx'], 'CSV o Excel (.xlsx)'))[0] ?? ['cabeceras' => [], 'filas' => []];
+
+        // Miles de artículos con su auditoría pueden pasar de los 30 s por defecto.
+        set_time_limit(300);
+
+        try {
+            $resultado = $importacion->importar($hoja);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['error' => 'No se pudieron importar las evidencias; no se guardó nada. Error: '.$e->getMessage()], 500);
+        }
+
+        $avisos = array_values(array_filter([
+            isset($hoja['separador']) ? 'Separador detectado: '.self::NOMBRES_SEPARADOR[$hoja['separador']].'.' : null,
+            $resultado['ignoradas'] ? 'Columnas no reconocidas (no se importaron): '.implode(', ', $resultado['ignoradas']).'.' : null,
+        ]));
+        $total = count($hoja['filas']);
+
+        if ($resultado['errores'] !== []) {
+            $conError = $resultado['filas_con_error'];
+            $mensaje = "No se importó nada: {$conError} fila(s) con errores. Corrija el archivo y vuelva a subirlo."
+                .($conError > count($resultado['errores']) ? ' Se muestran las primeras '.count($resultado['errores']).'.' : '');
+
+            return response()->json(['message' => $mensaje, 'error' => $mensaje, 'errores' => $resultado['errores'], 'avisos' => $avisos, 'total' => $total, 'importadas' => 0], 422);
+        }
+
+        return response()->json([
+            'success' => "Se importaron {$resultado['evidencias']} evidencia(s) con {$resultado['articulos']} artículo(s).",
+            'total' => $total,
+            'importadas' => $resultado['articulos'],
+            'errores' => [],
+            'avisos' => $avisos,
+        ]);
+    }
+
     // ---------------------------------------------------------------- Apoyo
+
+    private const NOMBRES_SEPARADOR = [';' => 'punto y coma (;)', ',' => 'coma (,)', "\t" => 'tabulador', '|' => 'barra (|)'];
 
     /**
      * @param  list<string>  $extensiones

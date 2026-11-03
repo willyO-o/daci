@@ -45,6 +45,10 @@ permisos y se agregan las tablas de Faltas y Contravenciones; la vuelta atrás d
 permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplicado en ninguna base**.
 2026-11-03: Evidencias — el recojo por el ciudadano sale del registro y se registra después desde el detalle
 («Registrar recojo», permiso `evidencias.recojo`), sin cambiar el esquema (D-039). 220 pruebas. Guía paso a paso en el formulario de evidencia. Funcionario responsable opcional.
+2026-11-03: **importación masiva de evidencias** (D-040, «todo o nada», permiso `importar.evidencias`) y separador
+y codificación del CSV automáticos en todas las importaciones; corregido el desfase de 32 min en fechas de XLSX. 238 pruebas.
+2026-11-03: **Consulta de evidencias** (D-041): artículos por IMEI, serie, CUD, código, descripción o recojo;
+auditada (`consulta_evidencias`, `detalle_articulo_evidencia`); permiso `consultas.evidencias` sólo del administrador. 243 pruebas.
 
 ## Módulos
 

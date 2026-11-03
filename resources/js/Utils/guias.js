@@ -36,6 +36,39 @@ export const guiaConsultaRegistros = (modulo) => [
     { elemento: '[data-tour="ayuda"]', titulo: 'Guía', texto: 'Puede volver a ver esta guía cuando quiera con este botón.', lado: 'left' },
 ];
 
+/**
+ * Consulta de evidencias: busca artículos (celulares, equipos, materiales) secuestrados o recuperados.
+ *
+ * @param {number} minimo caracteres mínimos para buscar
+ */
+export const guiaConsultaEvidencias = (minimo) => [
+    {
+        titulo: 'Consultar evidencias',
+        texto: 'Busque si un artículo figura como secuestrado o recuperado: por IMEI, número de serie, CUD, código, descripción o quien lo recogió. Cada búsqueda nueva y cada detalle que abra quedan registrados en la Auditoría de consultas.',
+    },
+    {
+        elemento: '[data-tour="filtro"]',
+        titulo: '1. Filtrar por',
+        texto: '«Todos los campos» busca en todo; para ir directo, elija IMEI o número de serie, CUD, código o acta, marca/modelo/descripción, quien lo recogió, funcionario o lugar.',
+    },
+    { elemento: '[data-tour="texto"]', titulo: '2. Texto a buscar', texto: `Al menos ${minimo} caracteres. Puede escribir sólo una parte (por ejemplo, los últimos dígitos del IMEI); los espacios y guiones del IMEI se ignoran.` },
+    { elemento: '[data-tour="recojo"]', titulo: '3. Recojo (opcional)', texto: 'Muestre sólo los artículos por entregar o sólo los que ya recogió el ciudadano.' },
+    { elemento: '[data-tour="buscar"]', titulo: '4. Buscar', texto: 'Se habilita cuando escribió lo suficiente. También puede presionar Enter.' },
+    { elemento: '[data-tour="vista"]', titulo: 'Vista', texto: 'Muestra los resultados en cuadrícula o en lista. El sistema recuerda su elección.', lado: 'left' },
+    {
+        elemento: '[data-tour="resultados"] [data-tour="tarjeta"]',
+        titulo: 'Resultados',
+        texto: 'Cada tarjeta es un artículo: su IMEI o serie, si ya se recogió, su publicación y la evidencia a la que pertenece (código, CUD, lugar y fecha). Al bajar se cargan más.',
+        lado: 'top',
+        siNoExiste: {
+            titulo: 'Resultados',
+            texto: 'Aquí aparecerán los artículos encontrados. Haga una búsqueda y vuelva a abrir la guía para conocer qué puede hacer con cada resultado.',
+        },
+    },
+    { elemento: '[data-tour="tarjeta-ver"]', titulo: 'Ver detalles', texto: 'Abre el artículo completo: datos, recojo, coincidencias del IMEI en otras evidencias o investigaciones, fotografías y los datos de la evidencia.' },
+    { elemento: '[data-tour="tarjeta-foto"]', titulo: 'Fotografías', texto: 'Haga clic en la imagen para ver las fotografías del artículo ampliadas.', lado: 'right' },
+];
+
 /*
  * Guías RESUMIDAS de los formularios de registro: un paso por bloque de campos (no uno por campo). Los elementos se
  * marcan con `data-tour="f-…"` en cada formulario; el botón Guardar lleva `data-tour="f-guardar"` (en el pie del modal

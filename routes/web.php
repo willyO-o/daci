@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditarConsultasController;
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\CasoController;
+use App\Http\Controllers\ConsultaEvidenciaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelitoController;
 use App\Http\Controllers\DivisionController;
@@ -109,6 +110,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/faltas-contravenciones/ficha', [FaltaContravencionController::class, 'guardarFicha'])->name('faltas-contravenciones.ficha.store')->middleware('permission:faltas_contravenciones.ficha');
     Route::get('/faltas-contravenciones/ficha/pdf/{codigo}', [FaltaContravencionController::class, 'pdf'])->name('faltas-contravenciones.ficha.pdf')->middleware('permission:faltas_contravenciones.ficha');
     Route::get('/consultas/faltas-contravenciones', [FaltaContravencionController::class, 'consultar'])->name('consultas.faltas-contravenciones')->middleware('permission:consultas.faltas_contravenciones');
+    // Consulta de evidencias (D-041): artículos por IMEI, serie, CUD…; detalle en JSON (auditado).
+    Route::get('/consultas/evidencias', [ConsultaEvidenciaController::class, 'index'])->name('consultas.evidencias')->middleware('permission:consultas.evidencias');
+    Route::get('/consultas/evidencias/{articulo}', [ConsultaEvidenciaController::class, 'show'])->whereNumber('articulo')->name('consultas.evidencias.show')->middleware('permission:consultas.evidencias');
 
     // EREBOR › Personas
     Route::get('/personas', [PersonaController::class, 'index'])->name('personas.index')->middleware('permission:personas.listar');
@@ -156,7 +160,7 @@ Route::middleware('auth')->group(function () {
     Route::match(['put', 'patch'], '/evidencias/{evidencia}', [EvidenciaController::class, 'update'])->whereNumber('evidencia')->name('evidencias.update')->middleware('permission:evidencias.editar');
     Route::delete('/evidencias/{evidencia}', [EvidenciaController::class, 'destroy'])->whereNumber('evidencia')->name('evidencias.destroy')->middleware('permission:evidencias.eliminar');
     // Archivos: sólo desde el disco privado (los documentos internos piden además `evidencias.documentos`).
-    Route::get('/evidencias/archivos/{archivo}', [EvidenciaArchivoController::class, 'show'])->whereNumber('archivo')->name('evidencias.archivos.show')->middleware('permission:evidencias.ver');
+    Route::get('/evidencias/archivos/{archivo}', [EvidenciaArchivoController::class, 'show'])->whereNumber('archivo')->name('evidencias.archivos.show')->middleware('permission:evidencias.ver|consultas.evidencias');
     Route::delete('/evidencias/archivos/{archivo}', [EvidenciaArchivoController::class, 'destroy'])->whereNumber('archivo')->name('evidencias.archivos.destroy')->middleware('permission:evidencias.editar');
     Route::patch('/evidencias/archivos/{archivo}/publico', [EvidenciaArchivoController::class, 'publico'])->whereNumber('archivo')->name('evidencias.archivos.publico')->middleware('permission:evidencias.publicar');
     // Revisión de publicaciones para el portal ciudadano.
@@ -193,6 +197,9 @@ Route::middleware('auth')->group(function () {
     // Importaciones (CSV / Excel)
     Route::get('/mandamientos/importar', [ImportacionController::class, 'indexMandamientos'])->name('importar.mandamientos.index')->middleware('permission:importar.mandamientos');
     Route::post('/mandamientos/importar', [ImportacionController::class, 'storeMandamientos'])->name('importar.mandamientos.importar')->middleware('permission:importar.mandamientos');
+    Route::get('/evidencias/importar', [ImportacionController::class, 'indexEvidencias'])->name('evidencias.importar.index')->middleware('permission:importar.evidencias');
+    Route::post('/evidencias/importar', [ImportacionController::class, 'storeEvidencias'])->name('evidencias.importar.store')->middleware('permission:importar.evidencias');
+    Route::get('/evidencias/importar/plantilla', [ImportacionController::class, 'plantillaEvidencias'])->name('evidencias.importar.plantilla')->middleware('permission:importar.evidencias');
     Route::get('/personas/importar', [ImportacionController::class, 'indexPersonas'])->name('personas.importar.index')->middleware('permission:importar.personas');
     Route::post('/personas/importar', [ImportacionController::class, 'storePersonas'])->name('personas.importar.store')->middleware('permission:importar.personas');
     Route::get('/personas/importar/plantilla', [ImportacionController::class, 'plantillaPersonas'])->name('personas.importar.plantilla')->middleware('permission:importar.personas');

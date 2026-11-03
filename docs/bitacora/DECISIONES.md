@@ -598,3 +598,22 @@ Detalle: `2026-11-02-modulo-evidencias.md`. Pruebas: `tests/Feature/Evidencias/`
 y el CI/celular no quedan en campos propios.
 
 Detalle: `2026-11-03-recojo-evidencias.md`.
+
+## D-040 · Importación de evidencias «todo o nada» y separador automático (2026-11-03)
+
+**Decisión:** una fila por artículo agrupada por código; si una fila tiene error no se importa ninguna y se listan
+todos los errores (así corregir y volver a subir no duplica). Los datos que no corresponden al tipo son error, no se
+descartan. El separador y la codificación del CSV se detectan solos en `LectorTabular` (para todas las importaciones).
+
+**Descartado:** importar las filas válidas y saltar las malas (al volver a subir el archivo corregido se duplicarían
+las ya importadas); pedir al usuario el separador.
+
+Detalle: `2026-11-03-importacion-evidencias.md`.
+
+## D-041 · Consulta de evidencias por artículo (2026-11-03)
+
+**Decisión:** la consulta devuelve ARTÍCULOS (no evidencias): lo que se busca es un IMEI, una serie o un objeto. Mismo
+patrón que las demás consultas (filtro, 4 caracteres, carga al bajar, identificador de auditoría). Permiso
+`consultas.evidencias` sólo para el administrador; quien lo tiene ve las fotos del artículo, no los documentos internos.
+
+Detalle: `2026-11-03-consulta-evidencias.md`.
