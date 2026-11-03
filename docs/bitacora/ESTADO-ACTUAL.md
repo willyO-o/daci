@@ -44,7 +44,7 @@ permisos y se agregan las tablas de Faltas y Contravenciones; la vuelta atrás d
 2026-11-02: módulo **Evidencias** (D-038): 4 tablas nuevas, publicación individual revisada, archivos privados,
 permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplicado en ninguna base**.
 2026-11-03: Evidencias — el recojo por el ciudadano sale del registro y se registra después desde el detalle
-(«Registrar recojo», permiso `evidencias.recojo`), sin cambiar el esquema (D-039). 220 pruebas.
+(«Registrar recojo», permiso `evidencias.recojo`), sin cambiar el esquema (D-039). 220 pruebas. Guía paso a paso en el formulario de evidencia. Funcionario responsable opcional.
 
 ## Módulos
 

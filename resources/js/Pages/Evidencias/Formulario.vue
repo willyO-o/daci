@@ -5,10 +5,13 @@ import SelectorCaso from '@/Components/Casos/SelectorCaso.vue';
 import ArticuloEvidencia from '@/Components/Evidencias/ArticuloEvidencia.vue';
 import GaleriaArchivos from '@/Components/Evidencias/GaleriaArchivos.vue';
 import PageHeader from '@/Components/Layout/PageHeader.vue';
+import BotonAyuda from '@/Components/Ui/BotonAyuda.vue';
 import CampoError from '@/Components/Ui/CampoError.vue';
 import SubirArchivos from '@/Components/Ui/SubirArchivos.vue';
 import { useNotificacion } from '@/Composables/useNotificacion';
+import { useTour } from '@/Composables/useTour';
 import { tamano } from '@/Utils/evidencias';
+import { guiaFormularioEvidencia } from '@/Utils/guias';
 
 /**
  * Registrar o editar una evidencia: (1) datos del procedimiento y (2) sus artículos, que se agregan uno a uno. Todo se
@@ -177,12 +180,20 @@ const guardar = (accion = 'guardar') => {
     form.transform(limpiar).post(editando.value ? route('evidencias.update', props.evidencia.id) : route('evidencias.store'), opciones);
 };
 
+// Guía resumida del formulario: sólo con el ícono de ayuda.
+const { iniciar: iniciarGuia } = useTour();
+const abrirGuia = () => iniciarGuia(guiaFormularioEvidencia());
+
 const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidencia.codigo ? ` ${props.evidencia.codigo}` : ''}` : 'Registrar evidencia'));
 </script>
 
 <template>
     <div>
-        <PageHeader :titulo="titulo" :migas="[{ etiqueta: 'Evidencias', ruta: 'evidencias.index' }, { etiqueta: editando ? 'Editar' : 'Registrar' }]" />
+        <PageHeader :titulo="titulo" :migas="[{ etiqueta: 'Evidencias', ruta: 'evidencias.index' }, { etiqueta: editando ? 'Editar' : 'Registrar' }]">
+            <template #acciones>
+                <BotonAyuda @click="abrirGuia" />
+            </template>
+        </PageHeader>
 
         <form novalidate @submit.prevent="guardar('guardar')">
             <div v-if="cantidadErrores" class="alert alert-danger" role="alert">
@@ -196,7 +207,7 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                     <h5 class="card-title mb-0">Datos del procedimiento</h5>
                 </div>
                 <div class="card-body">
-                    <div class="row g-3">
+                    <div data-tour="f-procedimiento" class="row g-3">
                         <div class="col-md-3">
                             <label for="fecha_hora" class="form-label">Fecha y hora <span class="text-danger">*</span></label>
                             <input id="fecha_hora" v-model="form.fecha_hora" type="datetime-local" :max="maximoFechaHora" class="form-control" :class="{ 'is-invalid': form.errors.fecha_hora }">
@@ -216,7 +227,9 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                             <input id="numero_acta" v-model="form.numero_acta" v-mayuscula type="text" maxlength="100" class="form-control" :class="{ 'is-invalid': form.errors.numero_acta }" placeholder="(opcional)">
                             <CampoError :mensaje="form.errors.numero_acta" />
                         </div>
+                    </div>
 
+                    <div data-tour="f-lugar" class="row g-3 mt-0">
                         <div class="col-md-7">
                             <label for="lugar" class="form-label">Lugar <span class="text-danger">*</span></label>
                             <input id="lugar" v-model="form.lugar" v-mayuscula type="text" maxlength="255" class="form-control" :class="{ 'is-invalid': form.errors.lugar }" placeholder="Zona, calle o referencia">
@@ -234,10 +247,12 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                             <label for="detalle_lugar" class="form-label">Detalle del lugar</label>
                             <textarea id="detalle_lugar" v-model="form.detalle_lugar" rows="2" maxlength="2000" class="form-control" :class="{ 'is-invalid': form.errors.detalle_lugar }" placeholder="(opcional) Inmueble, ambiente, circunstancias" />
                         </div>
+                    </div>
 
+                    <div data-tour="f-funcionario" class="row g-3 mt-0">
                         <div class="col-md-8">
-                            <label for="funcionario_responsable" class="form-label">Funcionario responsable del procedimiento <span class="text-danger">*</span></label>
-                            <input id="funcionario_responsable" v-model="form.funcionario_responsable" v-mayuscula type="text" maxlength="200" class="form-control" :class="{ 'is-invalid': form.errors.funcionario_responsable }" placeholder="Grado y nombre completo">
+                            <label for="funcionario_responsable" class="form-label">Funcionario responsable del procedimiento</label>
+                            <input id="funcionario_responsable" v-model="form.funcionario_responsable" v-mayuscula type="text" maxlength="200" class="form-control" :class="{ 'is-invalid': form.errors.funcionario_responsable }" placeholder="(opcional) Grado y nombre completo">
                             <CampoError :mensaje="form.errors.funcionario_responsable" />
                         </div>
                         <div class="col-md-4">
@@ -251,7 +266,9 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                             <label for="observaciones" class="form-label">Observaciones</label>
                             <textarea id="observaciones" v-model="form.observaciones" rows="2" maxlength="5000" class="form-control" :class="{ 'is-invalid': form.errors.observaciones }" />
                         </div>
+                    </div>
 
+                    <div data-tour="f-documentos" class="row g-3 mt-0">
                         <div class="col-md-6">
                             <span class="form-label d-block">Acta de secuestro <i class="ri-lock-line text-muted" title="Documento interno: nunca se publica" /></span>
                             <SubirArchivos v-model="form.actas" :maximo="5" :tamano-maximo-mb="reglas.maxMbDocumento" acepta="application/pdf,image/jpeg,image/png,image/webp" texto="PDF o fotografía del acta" :error="Object.entries(form.errors).find(([c]) => c.startsWith('actas'))?.[1]" />
@@ -291,14 +308,14 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                             @archivo-eliminado="quitarGuardado"
                         />
                     </div>
-                    <button type="button" class="btn btn-soft-primary mt-3" @click="agregar">
+                    <button type="button" data-tour="f-agregar" class="btn btn-soft-primary mt-3" @click="agregar">
                         <i class="ri-add-line align-middle me-1" /> Agregar artículo
                     </button>
                 </div>
             </div>
 
             <!-- Guardar -->
-            <div class="barra-guardar card mb-0">
+            <div data-tour="f-guardar" class="barra-guardar card mb-0">
                 <div class="card-body d-flex flex-wrap align-items-center gap-2 py-2">
                     <small class="me-auto" :class="excedido ? 'text-danger fw-semibold' : 'text-muted'">
                         <i class="ri-attachment-2 align-middle" />

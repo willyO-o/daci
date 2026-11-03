@@ -353,6 +353,15 @@ class EvidenciasTest extends TestCase
         $this->assertFalse($articulo->fresh()->recogido);
     }
 
+    public function test_el_funcionario_responsable_es_opcional(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['evidencias.crear']));
+
+        $evidencia = $this->registrar($this->datos([], ['funcionario_responsable' => '  ']));
+
+        $this->assertSame('', $evidencia->funcionario_responsable);
+    }
+
     public function test_el_codigo_interno_no_se_repite(): void
     {
         $this->actingAs($this->usuarioConPermisos(['evidencias.crear']));

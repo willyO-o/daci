@@ -147,3 +147,4 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | Registrar artículo: funcionario que recogió y fecha de recepción | Quitados del formulario (2026-11-03) | `evidencias.crear` / `editar` | 🔧 D-039 |
 | Registrar el recojo por el ciudadano | Detalle › «Registrar recojo» (nombre, CI, celular, fecha, funcionario, observaciones, acta) | `evidencias.recojo` | ✅ D-039 |
 | Filtrar por recojo | Listado › «Recojo» (por entregar / recogidos) | `evidencias.listar` | ✅ D-039 |
+| Guía del formulario de registro | Formulario › ícono de ayuda (`guiaFormularioEvidencia`) | `evidencias.crear` / `editar` | ✅ |

@@ -56,7 +56,7 @@ class GuardarEvidenciaRequest extends FormRequest
             'fecha_hora' => ['required', 'date', 'before_or_equal:now'],
             'lugar' => ['required', 'string', 'max:255'],
             'detalle_lugar' => ['nullable', 'string', 'max:2000'],
-            'funcionario_responsable' => ['required', 'string', 'max:200'],
+            'funcionario_responsable' => ['nullable', 'string', 'max:200'],
             'numero_acta' => ['nullable', 'string', 'max:100'],
             'observaciones' => ['nullable', 'string', 'max:5000'],
             'estado' => ['required', Rule::in(ReglasEvidencia::ESTADOS)],

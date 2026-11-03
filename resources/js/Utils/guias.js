@@ -157,6 +157,71 @@ export const guiaFormularioRegistro = (modulo) => [
     },
 ];
 
+/**
+ * Formulario de evidencia (Evidencias › Registrar / Editar). Los pasos del artículo apuntan al primero de la lista;
+ * sus campos aparecen al elegir el tipo.
+ */
+export const guiaFormularioEvidencia = () => [
+    {
+        titulo: 'Formulario de evidencia',
+        texto: 'Un recorrido corto: primero los datos del procedimiento y después cada artículo secuestrado o recuperado. Los campos con * son obligatorios.',
+    },
+    {
+        elemento: '[data-tour="f-procedimiento"]',
+        titulo: 'Procedimiento',
+        texto: 'Fecha y hora del procedimiento (no puede ser futura). El CUD se busca en los casos registrados; el código interno y el número de acta son opcionales, y el código no puede repetirse.',
+    },
+    { elemento: '[data-tour="f-lugar"]', titulo: 'Lugar', texto: 'Zona, calle o referencia del lugar (obligatorio), la unidad o división y, si hace falta, el detalle del lugar.' },
+    {
+        elemento: '[data-tour="f-funcionario"]',
+        titulo: 'Funcionario y estado',
+        texto: 'Grado y nombre del funcionario responsable (opcional). El estado empieza en REGISTRADA; al ANULAR, los artículos se retiran del portal.',
+    },
+    {
+        elemento: '[data-tour="f-documentos"]',
+        titulo: 'Actas y documentos',
+        texto: 'Adjunte el acta de secuestro y otros respaldos en PDF o imagen. Son documentos internos: nunca se publican.',
+    },
+    {
+        elemento: '[data-tour="f-tipo"]',
+        titulo: 'Tipo de artículo',
+        texto: 'Elija el tipo de cada artículo: según el tipo se piden sus campos (celular: IMEI; equipo: número de serie; material: cantidad y unidad).',
+    },
+    {
+        elemento: '[data-tour="f-art-datos"]',
+        titulo: 'Datos del artículo',
+        texto: 'Complete marca, modelo, color, IMEI o serie según el tipo. El IMEI se revisa al escribirlo (15 dígitos; marcar *#06# en el equipo). La descripción es obligatoria en materiales y otros.',
+        siNoExiste: { titulo: 'Datos del artículo', texto: 'Elija el tipo de artículo para ver sus campos y vuelva a abrir la guía para conocerlos.' },
+    },
+    {
+        elemento: '[data-tour="f-art-archivos"]',
+        titulo: 'Fotografías y comprobantes',
+        texto: 'Fotos del artículo (y del IMEI, en celulares) y comprobantes de compra. Las fotos se reducen y pierden su ubicación GPS; los comprobantes son internos.',
+        lado: 'top',
+    },
+    {
+        elemento: '[data-tour="f-publicar"]',
+        titulo: 'Publicación en el portal',
+        texto: 'Marque «Solicitar publicación» si el artículo debe mostrarse en el portal ciudadano. Nada se publica solo: un usuario autorizado lo revisa en «Publicación».',
+        lado: 'top',
+    },
+    {
+        elemento: '[data-tour="f-art-acciones"]',
+        titulo: 'Duplicar o quitar',
+        texto: '«Duplicar» copia el artículo sin IMEI, serie ni archivos (útil para varios equipos iguales). La papelera lo quita de la evidencia.',
+        lado: 'left',
+    },
+    { elemento: '[data-tour="f-agregar"]', titulo: 'Agregar artículo', texto: 'Agregue un artículo por cada objeto secuestrado o recuperado.', lado: 'top' },
+    {
+        ...GUARDAR,
+        texto: `${GUARDAR.texto} Se envían hasta 20 archivos por vez (el contador lo muestra). «Guardar y registrar otra» deja el formulario limpio para la siguiente evidencia.`,
+    },
+    {
+        titulo: 'Cuando el ciudadano recoja el artículo',
+        texto: 'El recojo no se registra aquí: busque la evidencia por IMEI o serie en el listado, ábrala y use «Registrar recojo» en el artículo.',
+    },
+];
+
 export const guiaFormularioUsuario = () => [
     { titulo: 'Formulario de usuario', texto: 'Un recorrido corto por el formulario. Los campos con * son obligatorios.' },
     { elemento: '[data-tour="f-cuenta"]', titulo: 'Nombre y correo', texto: 'El correo es con el que la persona inicia sesión: no puede repetirse entre usuarios.' },

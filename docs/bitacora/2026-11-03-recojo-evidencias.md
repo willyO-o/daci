@@ -42,3 +42,19 @@ busca el artículo y se registra el recojo en ese momento.
 
 Pruebas: 2 nuevas en `tests/Feature/Evidencias/EvidenciasTest.php` — 220 en verde; `npm run build` OK.
 **No probado en el navegador** desde esta sesión.
+
+## Guía del formulario de evidencia (mismo día)
+
+Botón de ayuda (`BotonAyuda`) en el `PageHeader` de `Evidencias/Formulario`, igual que en Registro Criminal y
+Antecedentes: abre `guiaFormularioEvidencia()` (`Utils/guias.js`) con `useTour`. Pasos resumidos por bloque
+(`data-tour="f-…"`): procedimiento, lugar, funcionario y estado, actas y documentos, tipo de artículo, datos del
+artículo (si no hay tipo elegido, avisa que se elija), fotografías y comprobantes, publicación, duplicar o quitar,
+agregar artículo, guardar y, al final, cómo se registra el recojo. El bloque del procedimiento se dividió en cuatro
+filas (misma apariencia) para que cada paso resalte su grupo. Sin cambios en el servidor; `npm run build` OK.
+**No probado en el navegador.**
+
+## Funcionario responsable opcional (mismo día)
+
+El «Funcionario responsable del procedimiento» deja de ser obligatorio (validación `nullable`, sin asterisco). La
+columna `evidencia.funcionario_responsable` es NOT NULL y **no se altera el esquema**: vacío se guarda como `''` y las
+pantallas muestran «—». Prueba `test_el_funcionario_responsable_es_opcional`; 17 en verde en `Evidencias/`.

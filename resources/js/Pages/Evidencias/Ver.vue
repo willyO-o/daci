@@ -75,7 +75,7 @@ const eliminar = async () => {
                     <div class="col-md-3 col-6"><dt>N.° de acta</dt><dd>{{ guion(evidencia.numero_acta) }}</dd></div>
                     <div class="col-md-6"><dt>Lugar</dt><dd>{{ evidencia.lugar }}</dd></div>
                     <div class="col-md-3 col-6"><dt>Unidad / División</dt><dd>{{ guion(evidencia.division?.division) }}</dd></div>
-                    <div class="col-md-3 col-6"><dt>Funcionario responsable</dt><dd>{{ evidencia.funcionario_responsable }}</dd></div>
+                    <div class="col-md-3 col-6"><dt>Funcionario responsable</dt><dd>{{ guion(evidencia.funcionario_responsable) }}</dd></div>
                     <div v-if="evidencia.detalle_lugar" class="col-12"><dt>Detalle del lugar</dt><dd class="texto-largo">{{ evidencia.detalle_lugar }}</dd></div>
                     <div v-if="evidencia.observaciones" class="col-12"><dt>Observaciones</dt><dd class="texto-largo">{{ evidencia.observaciones }}</dd></div>
                 </dl>

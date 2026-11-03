@@ -138,7 +138,7 @@ const eliminar = async (evidencia) => {
                                         <span class="d-inline-block text-truncate" style="max-width: 16rem" :title="evidencia.lugar">{{ evidencia.lugar }}</span>
                                         <small v-if="evidencia.division" class="d-block text-muted">{{ evidencia.division.division }}</small>
                                     </td>
-                                    <td>{{ evidencia.funcionario_responsable }}</td>
+                                    <td>{{ guion(evidencia.funcionario_responsable) }}</td>
                                     <td class="text-end">
                                         <span class="cifra fw-semibold">{{ cifra(evidencia.articulos_count) }}</span>
                                         <small v-if="evidencia.publicados_count" class="d-block text-success text-nowrap"><i class="ri-earth-line" /> <span class="cifra">{{ evidencia.publicados_count }}</span> publicado(s)</small>

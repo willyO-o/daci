@@ -53,7 +53,8 @@ final class GuardadoEvidencia
                     'fecha_hora' => $datos['fecha_hora'],
                     'lugar' => $this->texto($datos['lugar']),
                     'detalle_lugar' => $this->libre($datos['detalle_lugar'] ?? null),
-                    'funcionario_responsable' => $this->texto($datos['funcionario_responsable']),
+                    // Opcional; la columna no admite NULL (no se altera el esquema): vacío se guarda como ''.
+                    'funcionario_responsable' => $this->texto($datos['funcionario_responsable'] ?? null) ?? '',
                     'numero_acta' => $this->texto($datos['numero_acta'] ?? null),
                     'observaciones' => $this->libre($datos['observaciones'] ?? null),
                     'estado' => $datos['estado'],

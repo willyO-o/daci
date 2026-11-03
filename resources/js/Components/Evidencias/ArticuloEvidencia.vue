@@ -93,16 +93,18 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
                 Artículo {{ indice + 1 }}<span v-if="tipo" class="text-muted fw-normal"> · {{ tipo.nombre }}</span>
             </h6>
             <span v-if="articulo.id" class="badge" :class="CLASE_PUBLICACION[estadoPublicacion]">{{ ETIQUETA_PUBLICACION[estadoPublicacion] }}</span>
-            <button type="button" class="btn btn-sm btn-soft-secondary" title="Duplicar (sin IMEI, serie ni archivos)" @click="emit('duplicar')">
-                <i class="ri-file-copy-line align-bottom" /><span class="d-none d-md-inline ms-1">Duplicar</span>
-            </button>
-            <button type="button" class="btn btn-sm btn-soft-danger" :aria-label="`Quitar el artículo ${indice + 1}`" @click="emit('quitar')">
-                <i class="ri-delete-bin-line align-bottom" />
-            </button>
+            <div data-tour="f-art-acciones" class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-soft-secondary" title="Duplicar (sin IMEI, serie ni archivos)" @click="emit('duplicar')">
+                    <i class="ri-file-copy-line align-bottom" /><span class="d-none d-md-inline ms-1">Duplicar</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-soft-danger" :aria-label="`Quitar el artículo ${indice + 1}`" @click="emit('quitar')">
+                    <i class="ri-delete-bin-line align-bottom" />
+                </button>
+            </div>
         </header>
 
         <div class="row g-3">
-            <div class="col-md-4">
+            <div data-tour="f-tipo" class="col-md-4">
                 <label :for="id('tipo')" class="form-label">Tipo de artículo <span class="text-danger">*</span></label>
                 <select :id="id('tipo')" v-model="articulo.tipo_articulo_id" class="form-select" :class="{ 'is-invalid': error('tipo_articulo_id') }">
                     <option :value="null" disabled>Seleccione…</option>
@@ -166,7 +168,7 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
                     <CampoError :mensaje="error('unidad_medida')" />
                 </div>
 
-                <div class="col-12">
+                <div data-tour="f-art-datos" class="col-12">
                     <label :for="id('descripcion')" class="form-label">Descripción <span v-if="descripcionObligatoria" class="text-danger">*</span></label>
                     <input :id="id('descripcion')" v-model="articulo.descripcion" v-mayuscula type="text" maxlength="500" class="form-control" :class="{ 'is-invalid': error('descripcion') }" :placeholder="descripcionObligatoria ? 'Qué es y sus características' : '(opcional) Características que lo identifiquen'">
                     <CampoError :mensaje="error('descripcion')" />
@@ -190,7 +192,7 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
                     <textarea :id="id('observaciones')" v-model="articulo.observaciones" rows="2" maxlength="2000" class="form-control" :class="{ 'is-invalid': error('observaciones') }" />
                 </div>
 
-                <div class="col-md-6">
+                <div data-tour="f-art-archivos" class="col-md-6">
                     <span class="form-label d-block">Fotografías del artículo</span>
                     <SubirArchivos v-model="articulo.fotos" :maximo="10" :tamano-maximo-mb="reglas.maxMbFoto" acepta="image/jpeg,image/png,image/webp" texto="Arrastre o elija fotografías" :error="errorArchivos('fotos')" />
                 </div>
@@ -208,7 +210,7 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
                 </div>
 
                 <div class="col-12">
-                    <div class="bg-light rounded px-3 py-2">
+                    <div data-tour="f-publicar" class="bg-light rounded px-3 py-2">
                         <div v-if="articulo.recogido" class="small text-muted">
                             <i class="ri-user-received-2-line align-middle me-1" />
                             Ya lo recogió el ciudadano: no se publica en el portal.
