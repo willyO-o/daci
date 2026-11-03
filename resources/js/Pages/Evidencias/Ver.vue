@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import GaleriaArchivos from '@/Components/Evidencias/GaleriaArchivos.vue';
+import ModalRecojo from '@/Components/Evidencias/ModalRecojo.vue';
 import PageHeader from '@/Components/Layout/PageHeader.vue';
 import { useNotificacion } from '@/Composables/useNotificacion';
 import { usePermisos } from '@/Composables/usePermisos';
@@ -24,6 +25,15 @@ const delArticulo = (articulo) => props.archivos.visibles.filter((a) => a.eviden
 const tiene = (articulo, campo) => camposDelGrupo(props.reglas, articulo.tipo?.grupo).includes(campo);
 const coincidencia = (articulo) => props.coincidencias?.[articulo.id] ?? null;
 const titulo = computed(() => `Evidencia ${props.evidencia.codigo ?? `del ${fechaHora(props.evidencia.fecha_hora)}`}`);
+
+// Recojo por el ciudadano (no en una evidencia anulada).
+const modalRecojo = ref(false);
+const articuloRecojo = ref(null);
+const puedeRecojo = (articulo) => puede('evidencias.recojo') && !articulo.recogido && props.evidencia.estado !== 'ANULADA';
+const abrirRecojo = (articulo) => {
+    articuloRecojo.value = articulo;
+    modalRecojo.value = true;
+};
 
 const eliminar = async () => {
     if (await confirmar({
@@ -77,6 +87,8 @@ const eliminar = async () => {
             </div>
         </div>
 
+        <ModalRecojo v-model="modalRecojo" :articulo="articuloRecojo" :fecha-evidencia="evidencia.fecha_hora" :max-mb-documento="reglas.maxMbDocumento" />
+
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">Artículos <span class="badge bg-soft-primary text-primary cifra ms-1">{{ evidencia.articulos.length }}</span></h5>
@@ -86,8 +98,17 @@ const eliminar = async () => {
                     <header class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <span class="avatar-xs flex-shrink-0"><span class="avatar-title rounded bg-soft-primary text-primary fs-16"><i :class="ICONO_GRUPO[articulo.tipo?.grupo] ?? 'mdi mdi-cube-outline'" /></span></span>
                         <h6 class="mb-0 me-auto">{{ indice + 1 }}. {{ tituloArticulo(articulo) }}</h6>
+                        <span v-if="articulo.recogido" class="badge bg-soft-info text-info"><i class="ri-user-received-2-line align-bottom" /> Recogido</span>
                         <span class="badge" :class="CLASE_PUBLICACION[articulo.estado_publicacion]">{{ ETIQUETA_PUBLICACION[articulo.estado_publicacion] }}</span>
+                        <button v-if="puedeRecojo(articulo)" type="button" class="btn btn-sm btn-soft-info" @click="abrirRecojo(articulo)">
+                            <i class="ri-user-received-2-line align-bottom me-1" /> Registrar recojo
+                        </button>
                     </header>
+
+                    <div v-if="articulo.recogido" class="alert alert-info py-2 small mb-2" role="status">
+                        <i class="ri-user-received-2-line align-middle me-1" />
+                        Recogido por <span class="fw-semibold">{{ articulo.funcionario_recoge }}</span> el <span class="cifra">{{ fecha(articulo.fecha_recepcion) }}</span>.
+                    </div>
 
                     <div v-if="coincidencia(articulo)" class="alert alert-warning py-2 small mb-2" role="status">
                         <i class="ri-alarm-warning-line align-middle me-1" />
@@ -113,8 +134,6 @@ const eliminar = async () => {
                         <div v-if="tiene(articulo, 'cantidad')" class="col-md-2 col-6"><dt>Cantidad</dt><dd class="cifra">{{ cifra(Number(articulo.cantidad)) }} {{ articulo.unidad_medida ?? '' }}</dd></div>
                         <div v-if="articulo.descripcion" class="col-12"><dt>Descripción</dt><dd>{{ articulo.descripcion }}</dd></div>
                         <div class="col-md-2 col-6"><dt>Estado físico</dt><dd>{{ guion(articulo.estado_fisico) }}</dd></div>
-                        <div class="col-md-4 col-6"><dt>Recogido por</dt><dd>{{ guion(articulo.funcionario_recoge) }}</dd></div>
-                        <div class="col-md-3 col-6"><dt>Fecha de recepción</dt><dd class="cifra">{{ guion(fecha(articulo.fecha_recepcion)) }}</dd></div>
                         <div v-if="articulo.observaciones" class="col-12"><dt>Observaciones</dt><dd class="texto-largo">{{ articulo.observaciones }}</dd></div>
                     </dl>
 

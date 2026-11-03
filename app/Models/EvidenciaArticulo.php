@@ -47,6 +47,8 @@ class EvidenciaArticulo extends Model implements AuditableContract
         'publicado_at' => 'datetime',
     ];
 
+    protected $appends = ['recogido'];
+
     protected static function booted(): void
     {
         static::creating(function (EvidenciaArticulo $articulo) {
@@ -72,5 +74,11 @@ class EvidenciaArticulo extends Model implements AuditableContract
     public function autorizadoPor()
     {
         return $this->belongsTo(User::class, 'publicado_por');
+    }
+
+    /** Ya lo recogió el ciudadano (ver `ReglasEvidencia::MOTIVO_RECOGIDO`). */
+    public function getRecogidoAttribute(): bool
+    {
+        return $this->fecha_recepcion !== null;
     }
 }

@@ -25,7 +25,7 @@ final class ReglasEvidencia
 
     /**
      * Grupo del tipo de artículo => campos propios que pide el formulario. Los comunes (tipo, descripción, estado físico,
-     * funcionario que recoge, fecha de recepción, observaciones) van siempre. Al guardar, los campos que no son del
+     * observaciones) van siempre. Al guardar, los campos que no son del
      * grupo se dejan vacíos: un MATERIAL nunca queda con un IMEI de un tipo elegido antes.
      *
      * @var array<string, array{etiqueta: string, campos: list<string>}>
@@ -61,7 +61,15 @@ final class ReglasEvidencia
         'ACTA' => ['etiqueta' => 'Acta de secuestro', 'privado' => true],
         'COMPROBANTE' => ['etiqueta' => 'Comprobante de compra', 'privado' => true],
         'DOCUMENTO' => ['etiqueta' => 'Documento de respaldo', 'privado' => true],
+        'ACTA_ENTREGA' => ['etiqueta' => 'Acta de entrega', 'privado' => true],
     ];
+
+    /**
+     * Recojo del artículo por el ciudadano, sin columnas nuevas: `funcionario_recoge` guarda el resumen de quien lo
+     * recoge («NOMBRE · CI … · CEL …»), `fecha_recepcion` la fecha del recojo y las observaciones se agregan a las del
+     * artículo. Un artículo con `fecha_recepcion` está RECOGIDO: sale del portal y no vuelve a publicarse.
+     */
+    public const MOTIVO_RECOGIDO = 'Artículo recogido por el ciudadano.';
 
     /** Sólo estas fotografías pueden marcarse como públicas (la del IMEI lo mostraría completo). */
     public const TIPOS_PUBLICABLES = ['FOTO_ARTICULO'];

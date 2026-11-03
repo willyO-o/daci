@@ -30,7 +30,7 @@ class EvidenciasTest extends TestCase
 
     private const TODOS = [
         'evidencias.listar', 'evidencias.ver', 'evidencias.crear', 'evidencias.editar', 'evidencias.eliminar',
-        'evidencias.documentos', 'evidencias.publicar', 'evidencias.tipos',
+        'evidencias.documentos', 'evidencias.publicar', 'evidencias.recojo', 'evidencias.tipos',
     ];
 
     private const IMEI = '356938035643809'; // dígito verificador válido
@@ -288,6 +288,69 @@ class EvidenciasTest extends TestCase
             ->assertInertia(fn (Assert $p) => $p->component('Evidencias/Ver')
                 ->where("coincidencias.{$articulo->id}.imeis.0", self::IMEI)
                 ->where("coincidencias.{$articulo->id}.otras.0.id", $otra->id));
+    }
+
+    public function test_registrar_el_recojo_por_el_ciudadano_lo_saca_del_portal_y_no_se_repite(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['evidencias.crear', 'evidencias.editar', 'evidencias.ver', 'evidencias.publicar', 'evidencias.listar']));
+        $celular = $this->tipo('CELULAR')->id;
+        $evidencia = $this->registrar($this->datos([
+            ['tipo_articulo_id' => $celular, 'marca' => 'A', 'imei_1' => self::IMEI, 'solicitar_publicacion' => true, 'observaciones' => 'PANTALLA ROTA',
+                // Ya no son del registro: se ignoran.
+                'funcionario_recoge' => 'SGTO. X', 'fecha_recepcion' => now()->toDateString()],
+            ['tipo_articulo_id' => $celular, 'marca' => 'B'],
+        ]));
+        [$articulo, $otro] = $evidencia->articulos()->orderBy('id')->get()->all();
+        $this->assertSame([null, null, false], [$articulo->funcionario_recoge, $articulo->fecha_recepcion, $articulo->recogido]);
+        $this->post(route('evidencias.publicacion.aprobar', $articulo))->assertSessionHas('success');
+
+        // Sin `evidencias.recojo` no se registra.
+        $this->post(route('evidencias.recojo.store', $articulo), ['fecha' => now()->toDateString(), 'nombre' => 'ana', 'ci' => '123'])->assertForbidden();
+
+        $this->actingAs($this->usuarioConPermisos(['evidencias.recojo', 'evidencias.editar', 'evidencias.publicar', 'evidencias.listar']));
+        $this->post(route('evidencias.recojo.store', $articulo), ['fecha' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrors(['fecha', 'nombre', 'ci']);
+        $this->post(route('evidencias.recojo.store', $articulo), [
+            'fecha' => now()->toDateString(), 'nombre' => 'ana  quispe', 'ci' => '1234567 lp', 'celular' => '70012345',
+            'funcionario' => 'sgto. juan perez', 'observaciones' => 'Presentó factura.',
+            'acta' => UploadedFile::fake()->create('acta.pdf', 20, 'application/pdf'),
+        ])->assertSessionHas('success');
+
+        $articulo->refresh();
+        $this->assertTrue($articulo->recogido);
+        $this->assertSame('ANA QUISPE · CI 1234567 LP · CEL 70012345', $articulo->funcionario_recoge);
+        $this->assertSame(now()->toDateString(), $articulo->fecha_recepcion->toDateString());
+        $this->assertSame("PANTALLA ROTA\nRECOJO (".now()->format('d/m/Y').'): ENTREGÓ SGTO. JUAN PEREZ. Presentó factura.', $articulo->observaciones);
+        $this->assertSame(['RETIRADO', 'Artículo recogido por el ciudadano.'], [$articulo->estado_publicacion, $articulo->motivo_publicacion]);
+        $acta = EvidenciaArchivo::where('tipo', 'ACTA_ENTREGA')->sole();
+        $this->assertSame([$articulo->id, true], [(int) $acta->evidencia_articulo_id, $acta->privado]);
+
+        // No se registra dos veces ni vuelve al portal.
+        $this->post(route('evidencias.recojo.store', $articulo), ['fecha' => now()->toDateString(), 'nombre' => 'OTRO', 'ci' => '9'])->assertSessionHas('error');
+        $this->assertStringStartsWith('ANA QUISPE', $articulo->fresh()->funcionario_recoge);
+        $this->post(route('evidencias.publicacion.aprobar', $articulo))->assertSessionHas('error');
+
+        // Editar la evidencia conserva el recojo y no lo deja solicitar publicación.
+        $this->put(route('evidencias.update', $evidencia), $this->datos([
+            ['id' => $articulo->id, 'tipo_articulo_id' => $celular, 'marca' => 'A', 'imei_1' => self::IMEI, 'solicitar_publicacion' => true, 'observaciones' => $articulo->observaciones],
+            ['id' => $otro->id, 'tipo_articulo_id' => $celular, 'marca' => 'B'],
+        ], ['fecha_hora' => $evidencia->fecha_hora->format('Y-m-d\TH:i')]))->assertSessionHasNoErrors();
+        $this->assertSame(['RETIRADO', true], [$articulo->fresh()->estado_publicacion, $articulo->fresh()->recogido]);
+
+        $this->get(route('evidencias.index', ['recojo' => 'RECOGIDO']))->assertInertia(fn (Assert $p) => $p->has('evidencias.data', 1)->where('evidencias.data.0.recogidos_count', 1));
+        $this->get(route('evidencias.index', ['recojo' => 'PENDIENTE']))->assertInertia(fn (Assert $p) => $p->has('evidencias.data', 1));
+        $otro->delete();
+        $this->get(route('evidencias.index', ['recojo' => 'PENDIENTE']))->assertInertia(fn (Assert $p) => $p->has('evidencias.data', 0));
+    }
+
+    public function test_no_se_registra_el_recojo_en_una_evidencia_anulada(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['evidencias.crear', 'evidencias.recojo']));
+        $evidencia = $this->registrar($this->datos([], ['estado' => 'ANULADA']));
+        $articulo = $evidencia->articulos()->sole();
+
+        $this->post(route('evidencias.recojo.store', $articulo), ['fecha' => now()->toDateString(), 'nombre' => 'ANA', 'ci' => '1'])->assertSessionHas('error');
+        $this->assertFalse($articulo->fresh()->recogido);
     }
 
     public function test_el_codigo_interno_no_se_repite(): void

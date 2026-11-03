@@ -585,3 +585,16 @@ código de evidencia automático (lo escribe el usuario); ubicación de almacena
 
 Detalle: `2026-11-02-modulo-evidencias.md`. Pruebas: `tests/Feature/Evidencias/` (14).
 
+
+## D-039 · Evidencias: recojo por el ciudadano sin columnas nuevas (2026-11-03)
+
+**Pedido:** no pedir los datos del recojo al registrar; registrarlo cuando el ciudadano recoge el artículo.
+
+**Decisión (del usuario):** reusar `evidencia_articulo.funcionario_recoge` (resumen «NOMBRE · CI · CEL») y
+`fecha_recepcion` (fecha del recojo; con valor = RECOGIDO); funcionario que entrega y observaciones como nota en
+`observaciones`; acta como `evidencia_archivo` tipo `ACTA_ENTREGA`. Permiso nuevo `evidencias.recojo`.
+
+**Descartado:** tabla nueva `evidencia_recojo` o columnas `recojo_*` (cambian el esquema); se pierde la hora del recojo
+y el CI/celular no quedan en campos propios.
+
+Detalle: `2026-11-03-recojo-evidencias.md`.

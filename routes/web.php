@@ -20,6 +20,7 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\PlantillaFichaController;
 use App\Http\Controllers\PublicacionEvidenciaController;
+use App\Http\Controllers\RecojoEvidenciaController;
 use App\Http\Controllers\RegistroCriminalController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolController;
@@ -159,6 +160,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/evidencias/archivos/{archivo}', [EvidenciaArchivoController::class, 'destroy'])->whereNumber('archivo')->name('evidencias.archivos.destroy')->middleware('permission:evidencias.editar');
     Route::patch('/evidencias/archivos/{archivo}/publico', [EvidenciaArchivoController::class, 'publico'])->whereNumber('archivo')->name('evidencias.archivos.publico')->middleware('permission:evidencias.publicar');
     // Revisión de publicaciones para el portal ciudadano.
+    Route::post('/evidencias-articulos/{articulo}/recojo', [RecojoEvidenciaController::class, 'store'])->whereNumber('articulo')->name('evidencias.recojo.store')->middleware('permission:evidencias.recojo');
+
     Route::get('/evidencias-publicacion', [PublicacionEvidenciaController::class, 'index'])->name('evidencias.publicacion.index')->middleware('permission:evidencias.publicar');
     Route::post('/evidencias-publicacion/{articulo}/aprobar', [PublicacionEvidenciaController::class, 'aprobar'])->whereNumber('articulo')->name('evidencias.publicacion.aprobar')->middleware('permission:evidencias.publicar');
     Route::post('/evidencias-publicacion/{articulo}/rechazar', [PublicacionEvidenciaController::class, 'rechazar'])->whereNumber('articulo')->name('evidencias.publicacion.rechazar')->middleware('permission:evidencias.publicar');

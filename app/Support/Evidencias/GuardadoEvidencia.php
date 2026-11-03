@@ -7,6 +7,7 @@ use App\Models\EvidenciaArchivo;
 use App\Models\EvidenciaArticulo;
 use App\Models\TipoArticulo;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -94,6 +95,61 @@ final class GuardadoEvidencia
     }
 
     /**
+     * Registra que el ciudadano recogió el artículo (ver `ReglasEvidencia::MOTIVO_RECOGIDO`): quién y cuándo, el
+     * funcionario que entrega y las observaciones (agregados a las del artículo) y el acta de entrega. Sale del portal
+     * si estaba publicado o en revisión.
+     *
+     * @param  array{fecha: string, nombre: string, ci: string, celular?: ?string, funcionario?: ?string, observaciones?: ?string}  $datos
+     */
+    public function registrarRecojo(EvidenciaArticulo $articulo, array $datos, ?UploadedFile $acta = null): void
+    {
+        $this->escritos = [];
+
+        try {
+            DB::transaction(function () use ($articulo, $datos, $acta) {
+                $resumen = collect([
+                    $this->texto($datos['nombre']),
+                    'CI '.$this->texto($datos['ci']),
+                    filled($datos['celular'] ?? null) ? 'CEL '.$this->texto($datos['celular']) : null,
+                ])->filter()->implode(' · ');
+
+                // El funcionario que entrega y las observaciones, como nota en las observaciones del artículo.
+                $detalle = collect([
+                    filled($datos['funcionario'] ?? null) ? 'ENTREGÓ '.$this->texto($datos['funcionario']) : null,
+                    $this->libre($datos['observaciones'] ?? null),
+                ])->filter()->implode('. ');
+                $observaciones = null;
+                if ($detalle !== '') {
+                    $nota = 'RECOJO ('.Carbon::parse($datos['fecha'])->format('d/m/Y')."): {$detalle}";
+                    $observaciones = $articulo->observaciones ? "{$articulo->observaciones}\n{$nota}" : $nota;
+                }
+
+                $articulo->forceFill([
+                    'funcionario_recoge' => Str::limit($resumen, 200, ''),
+                    'fecha_recepcion' => $datos['fecha'],
+                    'observaciones' => $observaciones ?? $articulo->observaciones,
+                ]);
+
+                if ($articulo->estado_publicacion === ReglasEvidencia::PUBLICADO) {
+                    $articulo->forceFill(['estado_publicacion' => ReglasEvidencia::RETIRADO, 'motivo_publicacion' => ReglasEvidencia::MOTIVO_RECOGIDO]);
+                } elseif ($articulo->estado_publicacion === ReglasEvidencia::PENDIENTE) {
+                    $articulo->forceFill(['estado_publicacion' => ReglasEvidencia::NO_PUBLICAR, 'motivo_publicacion' => ReglasEvidencia::MOTIVO_RECOGIDO]);
+                }
+
+                $articulo->save();
+
+                if ($acta) {
+                    $this->guardarArchivo($articulo->evidencia, $articulo, $acta, 'ACTA_ENTREGA');
+                }
+            });
+        } catch (Throwable $error) {
+            Storage::disk(EvidenciaArchivo::DISCO)->delete($this->escritos);
+
+            throw $error;
+        }
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $articulos
      * @param  array<int, array<string, mixed>>  $archivos
      */
@@ -154,8 +210,7 @@ final class GuardadoEvidencia
             'cantidad' => $datos['cantidad'] ?? null,
             'unidad_medida' => $this->texto($datos['unidad_medida'] ?? null),
             'estado_fisico' => $datos['estado_fisico'] ?? null,
-            'funcionario_recoge' => $this->texto($datos['funcionario_recoge'] ?? null),
-            'fecha_recepcion' => $datos['fecha_recepcion'] ?? null,
+            // `funcionario_recoge` y `fecha_recepcion` no se tocan aquí: son el recojo (`registrarRecojo`).
             'observaciones' => $this->libre($datos['observaciones'] ?? null),
         ];
 
@@ -185,6 +240,11 @@ final class GuardadoEvidencia
                 ]);
             }
 
+            return;
+        }
+
+        // Un artículo ya recogido no vuelve al portal.
+        if ($articulo->recogido) {
             return;
         }
 

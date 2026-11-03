@@ -9,7 +9,6 @@ import CampoError from '@/Components/Ui/CampoError.vue';
 import SubirArchivos from '@/Components/Ui/SubirArchivos.vue';
 import { useNotificacion } from '@/Composables/useNotificacion';
 import { tamano } from '@/Utils/evidencias';
-import { hoyIso } from '@/Utils/formato';
 
 /**
  * Registrar o editar una evidencia: (1) datos del procedimiento y (2) sus artículos, que se agregan uno a uno. Todo se
@@ -26,7 +25,6 @@ const props = defineProps({
 const { confirmar, aviso } = useNotificacion();
 
 const editando = computed(() => Boolean(props.evidencia?.id));
-const hoy = hoyIso();
 const ahora = () => {
     const f = new Date();
     f.setMinutes(f.getMinutes() - f.getTimezoneOffset());
@@ -48,9 +46,11 @@ const articuloVacio = (base = {}) => ({
     cantidad: 1,
     unidad_medida: '',
     estado_fisico: null,
-    funcionario_recoge: '',
-    fecha_recepcion: '',
     observaciones: '',
+    // Recojo por el ciudadano: sólo se muestra (se registra desde el detalle de la evidencia).
+    recogido: false,
+    funcionario_recoge: null,
+    fecha_recepcion: null,
     solicitar_publicacion: false,
     estado_publicacion: null,
     publicado_at: null,
@@ -96,10 +96,7 @@ const quitarGuardado = (id) => {
 
 // ---- Artículos
 const agregar = async () => {
-    form.articulos.push(articuloVacio({
-        funcionario_recoge: form.funcionario_responsable,
-        fecha_recepcion: form.fecha_hora ? form.fecha_hora.slice(0, 10) : '',
-    }));
+    form.articulos.push(articuloVacio());
     await nextTick();
     document.getElementById(`art${form.articulos.length - 1}_tipo`)?.focus();
 };
@@ -119,6 +116,9 @@ const duplicar = async (indice) => {
         estado_publicacion: null,
         publicado_at: null,
         motivo_publicacion: null,
+        recogido: false,
+        funcionario_recoge: null,
+        fecha_recepcion: null,
         clave: undefined,
     }));
     form.articulos[indice + 1].clave = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -286,7 +286,6 @@ const titulo = computed(() => (editando.value ? `Editar evidencia${props.evidenc
                             :reglas="reglas"
                             :errores="form.errors"
                             :archivos="delArticulo(articulo)"
-                            :hoy="hoy"
                             @quitar="quitar(indice)"
                             @duplicar="duplicar(indice)"
                             @archivo-eliminado="quitarGuardado"

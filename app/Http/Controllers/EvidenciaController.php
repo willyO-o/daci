@@ -30,7 +30,7 @@ class EvidenciaController extends Controller
 
     public function index(Request $request): Response
     {
-        $filtros = $request->only(['codigo', 'cud', 'desde', 'hasta', 'tipo', 'estado', 'funcionario', 'division', 'imei']);
+        $filtros = $request->only(['codigo', 'cud', 'desde', 'hasta', 'tipo', 'estado', 'funcionario', 'division', 'imei', 'recojo']);
         $como = fn (string $campo) => '%'.str_replace('%', ' ', trim((string) $filtros[$campo])).'%';
 
         $evidencias = Evidencia::query()
@@ -39,6 +39,7 @@ class EvidenciaController extends Controller
                 'articulos',
                 'articulos as publicados_count' => fn (Builder $q) => $q->where('estado_publicacion', ReglasEvidencia::PUBLICADO),
                 'articulos as pendientes_count' => fn (Builder $q) => $q->where('estado_publicacion', ReglasEvidencia::PENDIENTE),
+                'articulos as recogidos_count' => fn (Builder $q) => $q->whereNotNull('fecha_recepcion'),
             ])
             ->when(filled($filtros['codigo'] ?? null), fn (Builder $q) => $q->where(fn (Builder $q2) => $q2->where('codigo', 'like', $como('codigo'))->orWhere('numero_acta', 'like', $como('codigo'))))
             ->when(filled($filtros['cud'] ?? null), fn (Builder $q) => $q->whereHas('caso', fn (Builder $c) => $c->where('codigo', 'like', $como('cud'))))
@@ -46,8 +47,10 @@ class EvidenciaController extends Controller
             ->when(filled($filtros['hasta'] ?? null), fn (Builder $q) => $q->whereDate('fecha_hora', '<=', $filtros['hasta']))
             ->when(filled($filtros['tipo'] ?? null), fn (Builder $q) => $q->whereHas('articulos', fn (Builder $a) => $a->where('tipo_articulo_id', (int) $filtros['tipo'])))
             ->when(in_array($filtros['estado'] ?? null, ReglasEvidencia::ESTADOS, true), fn (Builder $q) => $q->where('estado', $filtros['estado']))
-            ->when(filled($filtros['funcionario'] ?? null), fn (Builder $q) => $q->where(fn (Builder $q2) => $q2->where('funcionario_responsable', 'like', $como('funcionario'))
-                ->orWhereHas('articulos', fn (Builder $a) => $a->where('funcionario_recoge', 'like', $como('funcionario')))))
+            ->when(filled($filtros['funcionario'] ?? null), fn (Builder $q) => $q->where('funcionario_responsable', 'like', $como('funcionario')))
+            // Con artículos por entregar o con artículos ya recogidos por el ciudadano.
+            ->when(($filtros['recojo'] ?? null) === 'PENDIENTE', fn (Builder $q) => $q->whereHas('articulos', fn (Builder $a) => $a->whereNull('fecha_recepcion')))
+            ->when(($filtros['recojo'] ?? null) === 'RECOGIDO', fn (Builder $q) => $q->whereHas('articulos', fn (Builder $a) => $a->whereNotNull('fecha_recepcion')))
             ->when(filled($filtros['division'] ?? null), fn (Builder $q) => $q->where('id_division', (int) $filtros['division']))
             ->when(filled($filtros['imei'] ?? null), fn (Builder $q) => $q->whereHas('articulos', fn (Builder $a) => $a->where(fn (Builder $a2) => $a2
                 ->where('imei_1', 'like', $como('imei'))->orWhere('imei_2', 'like', $como('imei'))->orWhere('numero_serie', 'like', $como('imei')))))

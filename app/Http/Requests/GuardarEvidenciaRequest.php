@@ -78,8 +78,6 @@ class GuardarEvidenciaRequest extends FormRequest
             'articulos.*.cantidad' => ['nullable', 'numeric', 'min:0.01', 'max:99999999'],
             'articulos.*.unidad_medida' => ['nullable', 'string', 'max:30'],
             'articulos.*.estado_fisico' => ['nullable', Rule::in(ReglasEvidencia::ESTADOS_FISICOS)],
-            'articulos.*.funcionario_recoge' => ['nullable', 'string', 'max:200'],
-            'articulos.*.fecha_recepcion' => ['nullable', 'date', 'before_or_equal:today'],
             'articulos.*.observaciones' => ['nullable', 'string', 'max:2000'],
             'articulos.*.solicitar_publicacion' => ['nullable', 'boolean'],
             'articulos.*.fotos' => ['nullable', 'array'],
@@ -131,7 +129,6 @@ class GuardarEvidenciaRequest extends FormRequest
             'articulos.*.imei_2.regex' => 'El IMEI debe tener entre 14 y 16 dígitos.',
             'articulos.*.imei_2.different' => 'El IMEI 2 no puede ser igual al IMEI 1.',
             'fecha_hora.before_or_equal' => 'La fecha y hora no puede ser posterior a este momento.',
-            'articulos.*.fecha_recepcion.before_or_equal' => 'La fecha de recepción no puede ser posterior a hoy.',
             'codigo.unique' => 'Ya existe una evidencia con ese código.',
             'id_caso.exists' => 'El caso elegido ya no existe.',
             '*.mimes' => 'Formato no admitido.',
@@ -161,8 +158,6 @@ class GuardarEvidenciaRequest extends FormRequest
             'articulos.*.descripcion' => 'descripción',
             'articulos.*.cantidad' => 'cantidad',
             'articulos.*.numero_serie' => 'número de serie',
-            'articulos.*.funcionario_recoge' => 'funcionario que recogió',
-            'articulos.*.fecha_recepcion' => 'fecha de recepción',
         ];
     }
 }

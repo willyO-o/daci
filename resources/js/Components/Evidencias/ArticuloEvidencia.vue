@@ -4,7 +4,7 @@ import CampoError from '@/Components/Ui/CampoError.vue';
 import SubirArchivos from '@/Components/Ui/SubirArchivos.vue';
 import GaleriaArchivos from '@/Components/Evidencias/GaleriaArchivos.vue';
 import { CLASE_PUBLICACION, ETIQUETA_PUBLICACION, ICONO_GRUPO, camposDelGrupo } from '@/Utils/evidencias';
-import { fechaHora } from '@/Utils/formato';
+import { fecha, fechaHora } from '@/Utils/formato';
 
 /**
  * Un artículo dentro del formulario de evidencia. Edita en el lugar el objeto `articulo` (un elemento de
@@ -20,7 +20,6 @@ const props = defineProps({
     errores: { type: Object, default: () => ({}) },
     /** Archivos ya guardados de este artículo (al editar). */
     archivos: { type: Array, default: () => [] },
-    hoy: { type: String, required: true },
 });
 
 const emit = defineEmits(['quitar', 'duplicar', 'archivo-eliminado']);
@@ -180,15 +179,11 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
                         <option v-for="e in reglas.estadosFisicos" :key="e" :value="e">{{ e }}</option>
                     </select>
                 </div>
-                <div class="col-md-5">
-                    <label :for="id('recoge')" class="form-label">Funcionario que lo recogió</label>
-                    <input :id="id('recoge')" v-model="articulo.funcionario_recoge" v-mayuscula type="text" maxlength="200" class="form-control" :class="{ 'is-invalid': error('funcionario_recoge') }" placeholder="Grado y nombre">
-                    <CampoError :mensaje="error('funcionario_recoge')" />
-                </div>
-                <div class="col-md-4 col-6">
-                    <label :for="id('recepcion')" class="form-label">Fecha de recepción</label>
-                    <input :id="id('recepcion')" v-model="articulo.fecha_recepcion" type="date" :max="hoy" class="form-control" :class="{ 'is-invalid': error('fecha_recepcion') }">
-                    <CampoError :mensaje="error('fecha_recepcion')" />
+                <div v-if="articulo.recogido" class="col-md-9 d-flex align-items-end">
+                    <p class="small text-info mb-2">
+                        <i class="ri-user-received-2-line align-middle me-1" />
+                        Recogido por {{ articulo.funcionario_recoge }} el <span class="cifra">{{ fecha(articulo.fecha_recepcion) }}</span>.
+                    </p>
                 </div>
                 <div class="col-12">
                     <label :for="id('observaciones')" class="form-label">Observaciones</label>
@@ -214,7 +209,11 @@ const estadoPublicacion = computed(() => props.articulo.estado_publicacion ?? 'N
 
                 <div class="col-12">
                     <div class="bg-light rounded px-3 py-2">
-                        <div v-if="publicado" class="small">
+                        <div v-if="articulo.recogido" class="small text-muted">
+                            <i class="ri-user-received-2-line align-middle me-1" />
+                            Ya lo recogió el ciudadano: no se publica en el portal.
+                        </div>
+                        <div v-else-if="publicado" class="small">
                             <i class="ri-earth-line text-success align-middle me-1" />
                             Publicado en el portal<template v-if="articulo.publicado_at"> el <span class="cifra">{{ fechaHora(articulo.publicado_at) }}</span></template>.
                             Si cambia el tipo, la descripción, la marca, el modelo, el color, un IMEI o la serie, volverá a revisión. Para retirarlo, use «Publicación».

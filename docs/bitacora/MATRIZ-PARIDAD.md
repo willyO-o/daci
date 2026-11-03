@@ -139,3 +139,11 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | Anterior | DACI | Estado |
 |---|---|---|
 | Editar registro criminal: los datos personales no se guardaban | Estado civil y ocupación se guardan en la persona; el resto, en Personas | 🔧 D-026 (también en Faltas y Contravenciones) |
+
+## Evidencias (nuevo, sin equivalente anterior)
+
+| Pantalla / acción | DACI | Permiso | Estado |
+|---|---|---|---|
+| Registrar artículo: funcionario que recogió y fecha de recepción | Quitados del formulario (2026-11-03) | `evidencias.crear` / `editar` | 🔧 D-039 |
+| Registrar el recojo por el ciudadano | Detalle › «Registrar recojo» (nombre, CI, celular, fecha, funcionario, observaciones, acta) | `evidencias.recojo` | ✅ D-039 |
+| Filtrar por recojo | Listado › «Recojo» (por entregar / recogidos) | `evidencias.listar` | ✅ D-039 |

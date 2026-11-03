@@ -68,6 +68,9 @@ class PublicacionEvidenciaController extends Controller
         if ($articulo->evidencia->estado === 'ANULADA') {
             return back()->with('error', 'La evidencia está anulada: sus artículos no se publican.');
         }
+        if ($articulo->recogido) {
+            return back()->with('error', 'El artículo ya fue recogido por el ciudadano: no se publica.');
+        }
 
         $articulo->update([
             'estado_publicacion' => ReglasEvidencia::PUBLICADO,

@@ -146,6 +146,7 @@ final class CatalogoPermisos
                     'evidencias.editar' => 'Editar',
                     'evidencias.eliminar' => 'Eliminar',
                     'evidencias.documentos' => 'Ver actas, comprobantes y documentos internos',
+                    'evidencias.recojo' => 'Registrar el recojo de un artículo por el ciudadano',
                     'evidencias.publicar' => 'Aprobar, rechazar y retirar publicaciones del portal',
                     'evidencias.tipos' => 'Administrar los tipos de artículo',
                 ],

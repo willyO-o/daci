@@ -23,7 +23,7 @@ const props = defineProps({
 const { puede } = usePermisos();
 const { confirmar } = useNotificacion();
 
-const CAMPOS = ['codigo', 'cud', 'desde', 'hasta', 'tipo', 'estado', 'funcionario', 'division', 'imei'];
+const CAMPOS = ['codigo', 'cud', 'desde', 'hasta', 'tipo', 'estado', 'funcionario', 'division', 'imei', 'recojo'];
 const { filtros, cargando, irAPagina } = useListado(
     'evidencias.index',
     Object.fromEntries(CAMPOS.map((c) => [c, props.filtros[c] ?? ''])),
@@ -92,8 +92,15 @@ const eliminar = async (evidencia) => {
                             <option v-for="d in divisiones" :key="d.id" :value="d.id">{{ d.division }}</option>
                         </select>
                     </div>
-                    <div class="col-xl-3 col-md-8">
-                        <input v-model="filtros.funcionario" type="search" class="form-control" placeholder="Funcionario (responsable o que recogió)" aria-label="Funcionario">
+                    <div class="col-xl-2 col-md-4">
+                        <input v-model="filtros.funcionario" type="search" class="form-control" placeholder="Funcionario responsable" aria-label="Funcionario responsable">
+                    </div>
+                    <div class="col-xl-2 col-md-4 col-6">
+                        <select v-model="filtros.recojo" class="form-select" aria-label="Recojo por el ciudadano">
+                            <option value="">Recojo: todos</option>
+                            <option value="PENDIENTE">Con artículos por entregar</option>
+                            <option value="RECOGIDO">Con artículos recogidos</option>
+                        </select>
                     </div>
                     <div v-if="hayFiltros" class="col-xl-1 col-md-4 d-grid">
                         <button type="button" class="btn btn-soft-secondary" title="Quitar todos los filtros" @click="limpiarFiltros">Limpiar</button>
@@ -136,6 +143,7 @@ const eliminar = async (evidencia) => {
                                         <span class="cifra fw-semibold">{{ cifra(evidencia.articulos_count) }}</span>
                                         <small v-if="evidencia.publicados_count" class="d-block text-success text-nowrap"><i class="ri-earth-line" /> <span class="cifra">{{ evidencia.publicados_count }}</span> publicado(s)</small>
                                         <small v-if="evidencia.pendientes_count" class="d-block text-warning text-nowrap"><span class="cifra">{{ evidencia.pendientes_count }}</span> en revisión</small>
+                                        <small v-if="evidencia.recogidos_count" class="d-block text-info text-nowrap"><i class="ri-user-received-2-line" /> <span class="cifra">{{ evidencia.recogidos_count }}</span> recogido(s)</small>
                                     </td>
                                     <td><span class="badge" :class="CLASE_ESTADO[evidencia.estado]">{{ ETIQUETA_ESTADO[evidencia.estado] }}</span></td>
                                     <td class="text-center">
