@@ -94,8 +94,8 @@ una vía de XSS. `App\Support\AccesosConsultados` devuelve descripción y URL po
 
 ## D-015 · Comportamientos heredados que se CONSERVAN a propósito
 
-- La importación de teléfonos crea un registro por fila aunque el número exista (no hay índice único en la base y
-  así trabajaba el sistema anterior). A revisar con el usuario.
+- ~~La importación de teléfonos crea un registro por fila aunque el número exista (no hay índice único en la base y
+  así trabajaba el sistema anterior). A revisar con el usuario.~~ Reemplazado por D-039 (2026-12-10).
 - Al reemplazar el acta de ejecución de un mandamiento, la anterior no se borra (el anterior buscaba por
   `tipo_archivo` y nunca la encontraba); se muestra la más reciente.
 - Los mandamientos cuya persona está eliminada no aparecen en listados ni detalle (filtro de `getMandamientos`).
@@ -585,3 +585,16 @@ código de evidencia automático (lo escribe el usuario); ubicación de almacena
 
 Detalle: `2026-11-02-modulo-evidencias.md`. Pruebas: `tests/Feature/Evidencias/` (14).
 
+## D-039 · Teléfonos sin duplicados (2026-12-10)
+
+**Pedido:** al registrar un número nuevo, verificar que no exista antes.
+
+**Decisión:** una sola regla de comparación (`Telefono::normalizarNumero`: sin espacios, guiones, puntos, paréntesis
+ni `+591`) aplicada en el formulario, las importaciones de teléfonos e IMEIs y el campo teléfono de Registro criminal
+y Antecedentes. El número se guarda como se escribió; la base compara con `REPLACE` (sin índices nuevos). Los números
+de teléfonos eliminados no se recrean. La importación salta los repetidos y los informa (reemplaza D-015).
+
+**Descartado:** guardar el número normalizado (alteraría lo que escribe el usuario y textos con varios números);
+unir los duplicados existentes (pueden ser de casos distintos; decide el usuario); índice único (no se agregan índices).
+
+Detalle: `2026-12-10-telefonos-sin-duplicados.md`. Pruebas: +6.

@@ -22,6 +22,44 @@ class TelefonosImeisTest extends TestCase
             ->assertSessionHasErrors(['numero_celular' => 'Este número ya está registrado.']);
     }
 
+    public function test_un_numero_escrito_con_otro_formato_cuenta_como_repetido(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['telefonos.crear']));
+        Telefono::create(['numero_celular' => '71234567']);
+
+        $this->post(route('telefonos.store'), ['numero_celular' => '+591 7123-4567'])
+            ->assertSessionHasErrors(['numero_celular' => 'Este número ya está registrado como 71234567.']);
+        $this->post(route('telefonos.store'), ['numero_celular' => '7123 4568'])->assertSessionHasNoErrors();
+
+        $this->assertSame(2, Telefono::count());
+    }
+
+    public function test_el_numero_de_un_telefono_eliminado_no_se_vuelve_a_registrar(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['telefonos.crear']));
+        Telefono::create(['numero_celular' => '71234567'])->delete();
+
+        $this->post(route('telefonos.store'), ['numero_celular' => '71234567'])
+            ->assertSessionHasErrors(['numero_celular' => 'Este número ya está registrado en un teléfono eliminado (71234567).']);
+
+        $this->assertSame(1, Telefono::withTrashed()->count());
+    }
+
+    public function test_editar_sin_cambiar_el_numero_no_choca_con_repetidos_antiguos(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['telefonos.editar']));
+        $antiguo = Telefono::create(['numero_celular' => '70000010']);
+        Telefono::create(['numero_celular' => '70000010']);
+        $otro = Telefono::create(['numero_celular' => '70000011']);
+
+        $this->put(route('telefonos.update', $antiguo), ['numero_celular' => '7000-0010', 'empresa' => 'ENTEL'])->assertSessionHasNoErrors();
+        $this->put(route('telefonos.update', $otro), ['numero_celular' => '70000010'])
+            ->assertSessionHasErrors(['numero_celular' => 'Este número ya está registrado como 7000-0010.']);
+
+        $this->assertSame('ENTEL', $antiguo->fresh()->empresa);
+        $this->assertSame('70000011', $otro->fresh()->numero_celular);
+    }
+
     public function test_busca_telefonos_por_imei(): void
     {
         $this->actingAs($this->usuarioConPermisos(['telefonos.listar']));

@@ -180,10 +180,13 @@ class ImportacionController extends Controller
             return $this->faltaColumna('NUMERO_DE_CELULAR', ['NUMERO_DE_CELULAR', 'PERSONA_DEL_CASO', 'CASO', 'EMPRESA', 'RESP_A_REQ', 'CI', 'INFO', 'CALLAPP', 'TRUECALL', 'UNINET'], $hoja['cabeceras']);
         }
 
-        return $this->ejecutar('teléfonos', count($hoja['filas']), function () use ($hoja) {
-            $contador = 0;
+        $omitidas = [];
 
-            foreach ($hoja['filas'] as $fila) {
+        return $this->ejecutar('teléfonos', count($hoja['filas']), function () use ($hoja, &$omitidas) {
+            $contador = 0;
+            $registrados = Telefono::indicePorNumero();
+
+            foreach ($hoja['filas'] as $indice => $fila) {
                 $numero = campoDB($fila['NUMERO_DE_CELULAR'] ?? null);
 
                 // Los registros vacíos se ignoran (como dice la guía de la pantalla).
@@ -191,9 +194,19 @@ class ImportacionController extends Controller
                     continue;
                 }
 
+                // Un número ya registrado (o repetido en el mismo archivo) no se duplica: se informa la fila.
+                $clave = Telefono::normalizarNumero($numero);
+                if (isset($registrados[$clave])) {
+                    $omitidas[] = $this->filaOmitida($indice, $numero, $registrados[$clave]['eliminado']
+                        ? 'El número ya está registrado en un teléfono eliminado.'
+                        : 'El número ya está registrado.');
+
+                    continue;
+                }
+
                 $nombre = $this->separarNombreApellidos($fila['RESP_A_REQ'] ?? '', true);
 
-                Telefono::create([
+                $telefono = Telefono::create([
                     'numero_celular' => $numero,
                     'persona_caso' => campoDB($fila['PERSONA_DEL_CASO'] ?? null),
                     'caso' => campoDB($fila['CASO'] ?? null),
@@ -206,11 +219,12 @@ class ImportacionController extends Controller
                     'truecall' => $fila['TRUECALL'] ?? null,
                     'uninet' => $fila['UNINET'] ?? null,
                 ]);
+                $registrados[$clave] = ['id' => $telefono->id, 'eliminado' => false];
                 $contador++;
             }
 
             return $contador;
-        });
+        }, $omitidas);
     }
 
     public function storeImeis(Request $request): JsonResponse
@@ -223,10 +237,13 @@ class ImportacionController extends Controller
             }
         }
 
-        return $this->ejecutar('IMEIs', count($hoja['filas']), function () use ($hoja) {
-            $contador = 0;
+        $omitidas = [];
 
-            foreach ($hoja['filas'] as $fila) {
+        return $this->ejecutar('IMEIs', count($hoja['filas']), function () use ($hoja, &$omitidas) {
+            $contador = 0;
+            $registrados = Telefono::indicePorNumero();
+
+            foreach ($hoja['filas'] as $indice => $fila) {
                 $imei = campoDB($fila['NUMERO_IMEI'] ?? null);
                 $numero = campoDB($fila['NUMERO_ASOCIADO'] ?? null);
 
@@ -234,15 +251,35 @@ class ImportacionController extends Controller
                     continue;
                 }
 
+                // El número se reutiliza aunque esté escrito distinto; si fue eliminado no se recrea.
+                $clave = Telefono::normalizarNumero($numero);
+                if (($registrados[$clave]['eliminado'] ?? false) === true) {
+                    $omitidas[] = $this->filaOmitida($indice, $numero, 'El número asociado está registrado en un teléfono eliminado.');
+
+                    continue;
+                }
+
+                // `imei` es único en la base (incluidos los eliminados): uno eliminado no se puede volver a crear.
+                $registroImei = Imei::withTrashed()->where('imei', $imei)->first();
+                if ($registroImei?->trashed()) {
+                    $omitidas[] = $this->filaOmitida($indice, $imei, 'El IMEI está registrado pero fue eliminado.');
+
+                    continue;
+                }
+
+                if (! isset($registrados[$clave])) {
+                    $registrados[$clave] = ['id' => Telefono::create(['numero_celular' => $numero])->id, 'eliminado' => false];
+                }
+
                 ImeiTelefono::firstOrCreate([
-                    'telefono_id' => Telefono::firstOrCreate(['numero_celular' => $numero])->id,
-                    'imei_id' => Imei::firstOrCreate(['imei' => $imei])->id,
+                    'telefono_id' => $registrados[$clave]['id'],
+                    'imei_id' => ($registroImei ?? Imei::create(['imei' => $imei]))->id,
                 ]);
                 $contador++;
             }
 
             return $contador;
-        });
+        }, $omitidas);
     }
 
     // ---------------------------------------------------------------- Vehículos, carguíos e ITV
@@ -452,9 +489,12 @@ class ImportacionController extends Controller
     }
 
     /**
-     * Ejecuta una importación «todo o nada» y responde con el contrato del sistema anterior.
+     * Ejecuta una importación «todo o nada» y responde con el contrato del sistema anterior. `$omitidas` son las filas
+     * que la importación saltó a propósito (p. ej. un número ya registrado): se muestran en la tabla de errores.
+     *
+     * @param  list<array{fila: int, nombre: string, error: string}>  $omitidas
      */
-    private function ejecutar(string $entidad, int $total, callable $importar): JsonResponse
+    private function ejecutar(string $entidad, int $total, callable $importar, array &$omitidas = []): JsonResponse
     {
         try {
             $importadas = DB::transaction($importar);
@@ -462,12 +502,23 @@ class ImportacionController extends Controller
             return response()->json(['error' => "No se pudieron importar los {$entidad}. Error: {$e->getMessage()}"], 500);
         }
 
+        $mensaje = "Migración de {$entidad} completada, Se importaron {$importadas} {$entidad}";
+
         return response()->json([
-            'success' => "Migración de {$entidad} completada, Se importaron {$importadas} {$entidad}",
+            'success' => $omitidas ? $mensaje.'. '.count($omitidas).' filas no se importaron (ver detalle).' : $mensaje,
             'total' => $total,
             'importadas' => $importadas,
-            'errores' => [],
+            'errores' => $omitidas,
         ]);
+    }
+
+    /**
+     * @return array{fila: int, nombre: string, error: string}
+     */
+    private function filaOmitida(int|string $indice, string $valor, string $motivo): array
+    {
+        // +2: la fila 1 del archivo es la cabecera y los índices empiezan en 0.
+        return ['fila' => (int) $indice + 2, 'nombre' => $valor, 'error' => $motivo];
     }
 
     /**

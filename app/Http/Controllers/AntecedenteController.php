@@ -545,11 +545,7 @@ abstract class AntecedenteController extends Controller
 
     private function vincularTelefono(Persona $persona, string $numero): void
     {
-        $telefono = Telefono::firstOrCreate(['numero_celular' => $numero], ['persona_id' => $persona->id]);
-
-        if ($telefono->persona_id !== $persona->id) {
-            $telefono->update(['persona_id' => $persona->id]);
-        }
+        Telefono::vincularAPersona($persona, $numero);
     }
 
     /**

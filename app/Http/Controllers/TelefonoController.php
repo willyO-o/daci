@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AuditarConsultas;
 use App\Models\Caso;
 use App\Models\Telefono;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -116,7 +116,7 @@ class TelefonoController extends Controller
     private function validar(Request $request, ?Telefono $telefono = null): array
     {
         return $request->validate([
-            'numero_celular' => ['required', 'string', 'max:25', Rule::unique('telefono', 'numero_celular')->ignore($telefono)],
+            'numero_celular' => ['required', 'string', 'max:25', $this->reglaNumeroNoRepetido($telefono)],
             'persona_caso' => ['nullable', 'string', 'max:255'],
             'id_caso' => Caso::reglaId(),
             'empresa' => ['nullable', 'string', 'max:150'],
@@ -127,11 +127,43 @@ class TelefonoController extends Controller
             'truecall' => ['nullable', 'string', 'max:150'],
             'uninet' => ['nullable', 'string', 'max:150'],
         ], [
-            'numero_celular.unique' => 'Este número ya está registrado.',
             'id_caso.exists' => 'El caso elegido ya no existe.',
         ], [
             'numero_celular' => 'número celular',
         ]) + array_fill_keys(self::CAMPOS, null);
+    }
+
+    /**
+     * El número no puede estar ya registrado, aunque se haya escrito distinto («7123 4567», «+591 71234567»). Al editar
+     * sólo se verifica si el número cambió, para no bloquear filas antiguas que ya estaban repetidas.
+     */
+    private function reglaNumeroNoRepetido(?Telefono $telefono): Closure
+    {
+        return function (string $atributo, mixed $valor, Closure $fallar) use ($telefono): void {
+            if (! is_string($valor) || blank($valor)) {
+                return;
+            }
+
+            if ($telefono && Telefono::normalizarNumero($telefono->numero_celular) === Telefono::normalizarNumero($valor)) {
+                return;
+            }
+
+            $existente = Telefono::buscarPorNumero($valor, $telefono?->id);
+
+            if ($existente === null) {
+                return;
+            }
+
+            if ($existente->trashed()) {
+                $fallar("Este número ya está registrado en un teléfono eliminado ({$existente->numero_celular}).");
+
+                return;
+            }
+
+            $fallar($existente->numero_celular === trim($valor)
+                ? 'Este número ya está registrado.'
+                : "Este número ya está registrado como {$existente->numero_celular}.");
+        };
     }
 
     private function buscar(Builder $consulta, ?string $filtro, string $texto): void

@@ -60,7 +60,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET /registro/{codigo}` | `registro-criminal.showByCodigo` | `RegistroCriminal/Ver` | `registro_criminal.ver` | ✅ |
 | `GET /registro-vista-previa/{id}` | `registro.vista-previa` | JSON + `FichaRegistro.vue` | `registro_criminal.ficha` | 🔧 la división ya no sale vacía |
 | `POST /ficha-registro`, `GET /ficha-registro/pdf/{codigo}` | `ficha-registro.store/pdf` | JSON / PDF | `registro_criminal.ficha` | 🔧 texto sin restos de HTML |
-| `resource telefonos` | `telefonos.*` | `Telefonos/Index` | `telefonos.*` | ✅ |
+| `resource telefonos` | `telefonos.*` | `Telefonos/Index` | `telefonos.*` | 🔧 número repetido detectado aunque esté escrito distinto (D-039) |
 | `POST /telefonos/{id}/vincular-persona` | `telefonos.vincular-persona` | Inertia | `telefonos.editar` | ✅ |
 | `POST /telefonos/{id}/agregar-imei` | `telefonos.agregar-imei` | — | — | ➖ código muerto: columna `imeis_asociados` inexistente, botón oculto |
 | `GET /telefonos-imeis-search` | `imeis.telefonos-search` | JSON (máx. 30) | `imeis.listar|crear|editar` | 🔧 acotado |
@@ -93,7 +93,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 |---|---|---|---|---|
 | `GET/POST /mandamientos/importar` | `importar.mandamientos.*` | `Importar/Mandamientos` | `importar.mandamientos` | ✅ |
 | `GET/POST /personas/importar`, `GET …/plantilla` | `personas.importar.*` | `Importar/Personas` (oculto en el menú, como antes) | `importar.personas` | 🔧 detecta el delimitador |
-| `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número |
+| `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número; salta e informa números ya registrados (D-039) |
 | `GET/POST /vehiculos/importar`, `POST …/carguios/importar`, `POST …/inspecciones/importar` | `vehiculos.*.importar.*` | `Importar/Vehiculos` (pestañas) | `importar.vehiculos` | ✅ |
 | `GET /reportes` | `reportes.index` | `Reportes/Index` | `reportes.exportar` | 🔧 sólo muestra lo que funciona (CSV) |
 | `GET /reportes/exportar` | `reportes.exportar` | CSV en streaming | `reportes.exportar` | 🔧 «Registro criminal» y «Personas» fallaban en el anterior |

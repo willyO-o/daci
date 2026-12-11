@@ -47,6 +47,10 @@ permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplica
 2026-12-03: **propuesta** de migración del Registro Criminal desde el sistema Python
 (`PROPUESTA-MIGRACION-REGISTRO-CRIMINAL.md` + CSV en `migracion-registro-criminal/`). Sólo documentación.
 
+2026-12-10: **teléfonos sin duplicados** (D-039): el formulario, las importaciones de teléfonos e IMEIs y el teléfono
+de Registro criminal / Antecedentes verifican el número antes de crearlo, aunque esté escrito distinto
+(`7123 4567`, `+591 71234567`). Los duplicados que ya existen no se tocan. 224 pruebas.
+
 ## Módulos
 
 | Módulo | Estado |
@@ -69,7 +73,9 @@ permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplica
 
 1. **Prueba manual en el navegador** de cada pantalla (no se pudo abrir un navegador desde esta sesión). Arrancar con
    `composer run dev` o `php artisan serve` + `npm run dev` y entrar con un usuario superadmin.
-2. Importación de teléfonos: ¿debe actualizar un número existente en lugar de crear otro? (D-015).
+2. ~~Importación de teléfonos: ¿debe actualizar un número existente?~~ Ahora salta los ya registrados y los informa
+   (D-039). Queda decidir: ¿un número puede ser de una sola persona? (Registro criminal lo reasigna sin avisar) y qué
+   hacer con los duplicados que ya existen en producción (consulta en `2026-12-10-telefonos-sin-duplicados.md`).
 3. Reportes PDF y filtros: el anterior los anunciaba pero no existían. ¿Se implementan?
 4. Validar con usuarios reales los permisos de los roles base (traducción en la migración de roles).
 5. Despliegue: seguir `DESPLIEGUE.md` (ZIP sin `vendor/` ni `node_modules/` + `build/` aparte; el servidor descarga dependencias con `composer install --no-dev`; sin git; **PHP 8.3+**). **Antes**, `php artisan migrate:status` en producción: si hay migraciones de
