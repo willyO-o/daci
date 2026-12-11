@@ -1,0 +1,82 @@
+﻿tabla;campo;tipo_en_bd;largo;admite_nulo;obligatorio_al_migrar;descripcion;se_migra;como_se_llena;regla_o_validacion
+persona;id;bigint unsigned (autoincremental);;NO;—;Identificador de la persona;AUTO;Lo asigna la base. Si la persona ya existe en producción (mismo C.I. + complemento) se reutiliza su id y no se crea otra;—
+persona;nombres;varchar;150;NO;SI;Nombre(s) de la persona;SI;Del origen. MAYÚSCULAS y espacios unificados;Vacío → el registro va al informe de revisión y no se migra
+persona;apellidos;varchar;150;SI;NO;Apellidos;SI;Del origen. Si el origen separa paterno y materno se unen con un espacio;Largo máximo 150
+persona;ci;varchar;250;SI;NO;Número de C.I. (sólo el número);SI;Del origen. Quitar el expedido (LP/CB/SC/OR/PT/CH/TJ/BE/PD) y el complemento si vienen pegados;Es la clave para encontrar a la persona en producción (TRIM + COALESCE igual que el sistema)
+persona;complemento;varchar;40;SI;NO;Complemento del C.I. (p. ej. 1A);SI;Del origen o separado del C.I.;Vacío = sin complemento
+persona;domicilio;text;;SI;NO;Domicilio de la persona;SI;Del origen (el mismo que el del registro);—
+persona;telefono;varchar;25;SI;NO;Teléfono de la persona;SI;Se copia el teléfono del registro (como hace el formulario);Más de 25 caracteres → sólo queda en registro_criminal.telefono
+persona;fecha_nacimiento;date;;SI;NO;Fecha de nacimiento;SI;Del origen convertida a AAAA-MM-DD;Fecha inválida o futura → nulo y al informe
+persona;lugar_nacimiento;varchar;250;SI;NO;Lugar de nacimiento;SI;Del origen;—
+persona;genero;enum('MASCULINO','FEMENINO');;SI;RECOMENDADO;Género;SI;Homologar con 03-homologacion-parametricas.csv;Valor desconocido → nulo y al informe (al editar, el formulario lo pedirá)
+persona;estado_civil;enum('SOLTERO','CASADO','DIVORCIADO','VIUDO','CONYUGUE');;SI;NO;Estado civil;SI;Homologar con 03-homologacion-parametricas.csv;Valor desconocido → nulo y al informe
+persona;nombre_conyuge;varchar;250;SI;NO;Nombre del cónyuge;SI;El mismo valor que registro_criminal.nombre_conyuge;—
+persona;ocupacion;varchar;150;SI;NO;Ocupación;SI;Del origen;—
+persona;id_pais;bigint unsigned (FK pais);;SI;NO;Nacionalidad;SI;Homologar el texto del origen con pais.gentilicio o pais.pais de PRODUCCIÓN;Sin equivalencia → nulo y al informe. No se crean países
+persona;alias;varchar;255;SI;NO;Alias de la persona;SI;El alias del registro COMPLETO (aquí cabe hasta 255);—
+persona;padre;text;;SI;NO;Nombre del padre;OPCIONAL;Sólo si el sistema Python lo tiene;—
+persona;madre;text;;SI;NO;Nombre de la madre;OPCIONAL;Sólo si el sistema Python lo tiene;—
+persona;grupo_sanguineo;text;;SI;NO;Grupo sanguíneo;OPCIONAL;Sólo si el sistema Python lo tiene;—
+persona;nit_persona;varchar;140;SI;NO;NIT;OPCIONAL;Sólo si el sistema Python lo tiene;—
+persona;datos_segip;text;;SI;NO;Datos SEGIP;NO;Queda nulo;No es del módulo de registro criminal
+persona;responsable;varchar;200;SI;NO;Responsable;NO;Queda nulo;No es del módulo de registro criminal
+persona;estado_investigacion;varchar;200;SI;NO;Estado de investigación;NO;Queda nulo;No es del módulo de registro criminal
+persona;url_documento;text;;SI;NO;Documento adjunto;NO;Queda nulo;No es del módulo de registro criminal
+persona;user_id;bigint unsigned (FK users);;NO;SI;Usuario que registró la persona;AUTO;Usuario técnico MIGRACION_PYTHON;Marca para saber qué personas creó la migración (vuelta atrás)
+persona;created_at;timestamp;;SI;NO;Fecha de alta;AUTO;Fecha de creación en el origen (si no hay: la fecha de la migración);—
+persona;updated_at;timestamp;;SI;NO;Última modificación;AUTO;Igual que created_at;—
+persona;deleted_at;timestamp;;SI;NO;Eliminación lógica;NO;Queda nulo;—
+registro_criminal;id;bigint unsigned (autoincremental);;NO;—;Identificador del registro;AUTO;Lo asigna la base;La correspondencia id_origen → id_destino se guarda en el archivo de correspondencia
+registro_criminal;nro_registro;int;;SI;SI;Número correlativo del registro;AUTO;Continúa después del máximo de PRODUCCIÓN en orden de fecha_registro del origen;El número del sistema Python se conserva en observaciones
+registro_criminal;fecha_registro;date;;NO;SI;Fecha de registro;SI;Del origen. Si falta: fecha de creación del registro en el origen;Sin ninguna fecha → al informe y no se migra
+registro_criminal;nombre_supuesto;varchar;250;SI;NO;Nombre supuesto;SI;Del origen;Ver regla de largos
+registro_criminal;alias;varchar;20;SI;NO;Alias;SI;Del origen;MÁS DE 20 CARACTERES: aquí se recorta a 20 y el alias completo queda en persona.alias y en observaciones
+registro_criminal;especialidad;varchar;250;SI;NO;Especialidad delictiva (ALLANAMIENTO / LANCERO / ROBO…);SI;Texto libre. Si en Python es un catálogo se migra la DESCRIPCIÓN (no el id);No hay tabla paramétrica de especialidades: no se crea ninguna
+registro_criminal;edad_aproximada;varchar;20;SI;NO;Edad aproximada;SI;Del origen (texto: 30 / 30-35 / 30 AÑOS);Ver regla de largos
+registro_criminal;nombre_conyuge;varchar;250;SI;NO;Nombre del cónyuge;SI;Del origen;—
+registro_criminal;domicilio;varchar;250;SI;NO;Domicilio declarado en el registro;SI;Del origen;Más de 250 → recortado aquí y completo en persona.domicilio (text)
+registro_criminal;rasgos;text;;SI;NO;Rasgos físicos;SI;Del origen;—
+registro_criminal;modus_operandi;text;;SI;NO;Modus operandi;SI;Del origen;—
+registro_criminal;zonas_opera;text;;SI;NO;Zonas donde opera;SI;Del origen;—
+registro_criminal;observaciones;text;;SI;NO;Observaciones;SI + AUTO;Del origen y al final la nota de migración: [MIGRADO DEL SISTEMA PYTHON · id origen X · nro. origen Y];También recibe los textos que no caben en otra columna o que no tienen columna en el destino
+registro_criminal;id_persona;bigint unsigned (FK persona);;NO;SI;Persona del registro;AUTO;Persona encontrada por C.I. + complemento o creada;—
+registro_criminal;id_usuario;bigint unsigned (FK users);;NO;SI;Usuario que registró;AUTO;Usuario técnico MIGRACION_PYTHON;El nombre del usuario original del Python puede ir en observaciones
+registro_criminal;id_division;bigint unsigned (FK division);;NO;SI;División;SI;Homologar con la tabla division de PRODUCCIÓN (03-homologacion-parametricas.csv);Sin dato o sin equivalencia → SIN DATOS
+registro_criminal;telefono;varchar;255;SI;NO;Teléfono;SI;Del origen;—
+registro_criminal;estatura;varchar;255;SI;NO;Estatura (texto: 1.70);SI;Del origen. Coma decimal → punto;—
+registro_criminal;peso;varchar;255;SI;NO;Peso (texto);SI;Del origen;—
+registro_criminal;cud;varchar;255;SI;NO;Caso o CUD como texto;SI;Del origen limpiado con la misma regla de casos:migrar (MAYÚSCULAS / espacios);Relleno (S/N / - / N/A…) → nulo
+registro_criminal;id_caso;bigint unsigned (FK caso);;SI;NO;Caso vinculado (D-037);AUTO;Se busca o crea el caso con el texto del CUD;Sólo si la fase 1 de casos ya está aplicada en producción (si no: queda sólo cud)
+registro_criminal;caracteristicas_particulares;text;;SI;NO;Señas particulares (tatuajes / cicatrices…);SI;Del origen;—
+registro_criminal;hijos;text;;SI;NO;Hijos;SI;Del origen;—
+registro_criminal;created_at;timestamp;;SI;NO;Fecha de alta;AUTO;Fecha de creación en el origen (el listado ordena por esta fecha). Si no hay: fecha_registro;—
+registro_criminal;updated_at;timestamp;;SI;NO;Última modificación;AUTO;Fecha de modificación en el origen o created_at;—
+registro_criminal;deleted_at;timestamp;;SI;NO;Eliminación lógica;SI;Si el registro está dado de baja en Python: fecha de baja (se conserva sin mostrarse);Activo → nulo
+fotos_registro;id;bigint unsigned (autoincremental);;NO;—;Identificador de la foto;AUTO;Lo asigna la base;—
+fotos_registro;tipo;enum('FRONTAL','LATERAL');;NO;SI;Tipo de foto;SI;Homologar (frente → FRONTAL / perfil → LATERAL);UNA por tipo y registro (la pantalla muestra la primera). Las demás fotos van a multimedia de la persona
+fotos_registro;ruta_archivo;varchar;255;NO;SI;Ruta en storage/app/public;AUTO;registro-criminal/img_<uuid>.webp (convertida a WebP calidad 80 como hace el sistema);—
+fotos_registro;id_registro_criminal;bigint unsigned (FK registro_criminal);;NO;SI;Registro al que pertenece;AUTO;Id destino del registro;—
+fotos_registro;id_usuario;bigint unsigned (FK users);;NO;SI;Usuario que subió la foto;AUTO;Usuario técnico MIGRACION_PYTHON;—
+fotos_registro;created_at;timestamp;;SI;NO;Fecha de alta;AUTO;Fecha de la foto en el origen o la del registro;—
+fotos_registro;updated_at;timestamp;;SI;NO;Última modificación;AUTO;Igual que created_at;—
+multimedia;id;bigint unsigned (autoincremental);;NO;—;Identificador del archivo;AUTO;Lo asigna la base;Sólo para fotos ADICIONALES (más de una frontal y una lateral)
+multimedia;tipo;varchar;50;NO;SI;Tipo de archivo del sistema;AUTO;persona (igual que las fotos de personas existentes);—
+multimedia;ruta;varchar;255;NO;SI;Ruta en storage/app/public;AUTO;personas/<nombre aleatorio>.<extensión>;—
+multimedia;tipo_archivo;varchar;20;SI;NO;Extensión o clase;AUTO;Nulo (igual que las fotos de personas existentes);—
+multimedia;nombre_archivo;varchar;255;NO;SI;Nombre original del archivo;AUTO;Nombre del archivo en el sistema Python;—
+multimedia;id_persona;bigint unsigned (FK persona);;SI;SI;Persona;AUTO;Persona del registro;—
+multimedia;id_mandamiento;bigint unsigned (FK mandamiento);;SI;NO;Mandamiento;NO;Nulo;—
+multimedia;id_vehiculo;bigint unsigned (FK vehiculo);;SI;NO;Vehículo;NO;Nulo;—
+caso;id;bigint unsigned (autoincremental);;NO;—;Identificador del caso;AUTO;Lo asigna la base;Sólo si la fase 1 de casos está en producción
+caso;codigo;varchar (único);255;NO;SI;CUD o caso normalizado;AUTO;Texto del CUD limpiado. Si ya existe se reutiliza;No distingue mayúsculas ni tildes
+caso;descripcion;text;;SI;NO;Descripción;NO;Nulo;—
+caso;estado;varchar;20;NO;SI;Estado;AUTO;ACTIVO;—
+caso;user_id;bigint unsigned (FK users);;SI;NO;Quién creó el caso;AUTO;Usuario técnico MIGRACION_PYTHON;—
+division;id;bigint unsigned;;NO;—;Paramétrica de divisiones;NO;Se usa la de producción;Sólo se agrega una división nueva con aprobación expresa
+division;division;varchar;150;NO;—;Nombre de la división;NO;Se usa la de producción;Ver 03-homologacion-parametricas.csv
+pais;id;bigint unsigned;;NO;—;Paramétrica de países;NO;Se usa la de producción;No se crean ni modifican países
+pais;pais;varchar;200;NO;—;Nombre del país;NO;Se usa la de producción;—
+pais;gentilicio;varchar;200;SI;—;Gentilicio (lo que muestra la pantalla como Nacionalidad);NO;Se usa la de producción;—
+users;id;bigint unsigned;;NO;—;Usuarios del sistema;AUTO;Se crea UN usuario técnico MIGRACION_PYTHON (inactivo / sin rol);No se migran usuarios del Python
+ficha_registro;(todos);—;;—;—;Fichas impresas (documentos emitidos por DACI con correlativo anual);NO;—;Una ficha es copia de un documento emitido: no se reescribe ni se importa. Opcional: ver propuesta § 9
+vehiculo_caso;registro_criminal_id;bigint unsigned (FK registro_criminal);;SI;—;Vehículo vinculado al registro;NO;—;Fuera del alcance (sólo registro criminal y sus fotos)

@@ -1,0 +1,22 @@
+﻿parametrica;valor_en_python;cantidad_en_python;id_en_produccion;valor_en_produccion;accion;observacion
+division;(llenar con cada valor distinto de Python);;;;USAR_EXISTENTE / CREAR_NUEVA / SIN_DATOS / REVISAR;Copia local (referencia, VERIFICAR EN PRODUCCIÓN): 1 ROSARIO RUIZ DEL CALLES · 2 SIN DATOS · 3 PROPIEDADES · 4 CORRUPCION PUBLICA · 5 PERSONAS · 6 ECONOMICOS FINANCIEROS
+division;(vacío / nulo);;;SIN DATOS;SIN_DATOS;Todo registro sin división va a SIN DATOS (confirmar que exista en producción)
+genero;M;;—;MASCULINO;USAR_EXISTENTE;Valores fijos de la base (enum): no hay tabla
+genero;H;;—;MASCULINO;USAR_EXISTENTE;
+genero;MASCULINO;;—;MASCULINO;USAR_EXISTENTE;
+genero;F;;—;FEMENINO;USAR_EXISTENTE;
+genero;FEMENINO;;—;FEMENINO;USAR_EXISTENTE;
+genero;(otro / vacío);;—;(nulo);REVISAR;Va al informe
+estado_civil;SOLTERO(A);;—;SOLTERO;USAR_EXISTENTE;Valores fijos de la base (enum): SOLTERO / CASADO / DIVORCIADO / VIUDO / CONYUGUE
+estado_civil;CASADO(A);;—;CASADO;USAR_EXISTENTE;
+estado_civil;DIVORCIADO(A) / SEPARADO(A);;—;DIVORCIADO;REVISAR;Confirmar si SEPARADO equivale a DIVORCIADO
+estado_civil;VIUDO(A);;—;VIUDO;USAR_EXISTENTE;
+estado_civil;CONVIVIENTE / CONCUBINO(A) / UNION LIBRE;;—;CONYUGUE;USAR_EXISTENTE;
+estado_civil;(otro / vacío);;—;(nulo);REVISAR;Va al informe
+nacionalidad;BOLIVIANO / BOLIVIANA / BOLIVIA;;;(gentilicio de Bolivia en producción);USAR_EXISTENTE;Se compara con pais.gentilicio y pais.pais. No se crean países
+nacionalidad;(llenar con cada valor distinto de Python);;;;USAR_EXISTENTE / REVISAR;Sin equivalencia → nulo y al informe
+tipo_foto;FRENTE / FRONTAL / ROSTRO;;—;FRONTAL;USAR_EXISTENTE;Valores fijos de la base (enum): FRONTAL / LATERAL
+tipo_foto;PERFIL / LATERAL / PERFIL DERECHO / PERFIL IZQUIERDO;;—;LATERAL;USAR_EXISTENTE;Si hay perfil derecho e izquierdo: el primero a LATERAL y el otro a fotos de la persona
+tipo_foto;(otro: TATUAJE / CUERPO / SEÑA…);;—;multimedia (persona);USAR_EXISTENTE;Fotos adicionales de la persona
+especialidad;(llenar con cada valor distinto de Python);;—;(el mismo texto en MAYÚSCULAS);USAR_EXISTENTE;Texto libre en el destino: no hay tabla. Conviene unificar escritura (MONRRERO / MONRERO)
+usuario;(todos los usuarios de Python);;;MIGRACION_PYTHON;USAR_EXISTENTE;Se crea un solo usuario técnico inactivo. El nombre original va a observaciones

@@ -44,6 +44,9 @@ permisos y se agregan las tablas de Faltas y Contravenciones; la vuelta atrás d
 2026-11-02: módulo **Evidencias** (D-038): 4 tablas nuevas, publicación individual revisada, archivos privados,
 permisos sólo del administrador. Ensayado en una copia de `felcc1`; **no aplicado en ninguna base**.
 
+2026-12-03: **propuesta** de migración del Registro Criminal desde el sistema Python
+(`PROPUESTA-MIGRACION-REGISTRO-CRIMINAL.md` + CSV en `migracion-registro-criminal/`). Sólo documentación.
+
 ## Módulos
 
 | Módulo | Estado |

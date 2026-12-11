@@ -1,0 +1,2 @@
+﻿id_registro_origen;id_foto_origen;tipo_origen;tipo_destino;ruta_origen;nombre_archivo;tamano_bytes;sha256_origen;existe_en_disco;id_registro_destino;ruta_destino;estado;observacion
+EJEMPLO-123;EJEMPLO-501;frente;FRONTAL;media/fotos/2023/05/abc.jpg;abc.jpg;245873;(sha256 del archivo);SI;(lo llena la migración);registro-criminal/img_<uuid>.webp;MIGRADA / FALTA_ARCHIVO / CORRUPTA / DUPLICADA / PENDIENTE;
