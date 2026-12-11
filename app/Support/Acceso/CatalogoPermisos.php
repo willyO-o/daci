@@ -102,6 +102,7 @@ final class CatalogoPermisos
                     'telefonos.crear' => 'Registrar',
                     'telefonos.editar' => 'Editar y vincular persona',
                     'telefonos.eliminar' => 'Eliminar',
+                    'telefonos.unir' => 'Comparar y unir repetidos',
                 ],
             ],
             'imeis' => [
@@ -240,6 +241,9 @@ final class CatalogoPermisos
 
             // 2026-11-02: Evidencias (D-038), por ahora sólo el administrador.
             ...array_fill_keys(self::permisosDe('evidencias'), [self::ROL_ADMINISTRADOR]),
+
+            // 2026-12-10: unir teléfonos repetidos (D-040), sólo el administrador.
+            'telefonos.unir' => [self::ROL_ADMINISTRADOR],
         ];
     }
 

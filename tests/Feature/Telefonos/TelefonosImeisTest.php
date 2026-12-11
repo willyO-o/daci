@@ -60,6 +60,49 @@ class TelefonosImeisTest extends TestCase
         $this->assertSame('70000011', $otro->fresh()->numero_celular);
     }
 
+    public function test_elimina_varios_telefonos_seleccionados(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['telefonos.eliminar']));
+        $uno = Telefono::create(['numero_celular' => '70000020']);
+        $dos = Telefono::create(['numero_celular' => '7000 0020']);
+        $queda = Telefono::create(['numero_celular' => '70000021']);
+
+        $this->post(route('telefonos.destroy-many'), ['ids' => [$uno->id, $dos->id]])
+            ->assertSessionHas('success', 'Se eliminaron 2 teléfonos.');
+
+        $this->assertSoftDeleted($uno);
+        $this->assertSoftDeleted($dos);
+        $this->assertNotSoftDeleted($queda);
+    }
+
+    public function test_eliminar_varios_no_hace_nada_si_alguno_ya_fue_eliminado_o_falta_permiso(): void
+    {
+        $vigente = Telefono::create(['numero_celular' => '70000020']);
+        $eliminado = Telefono::create(['numero_celular' => '70000021']);
+        $eliminado->delete();
+
+        $this->actingAs($this->usuarioConPermisos(['telefonos.listar']))
+            ->post(route('telefonos.destroy-many'), ['ids' => [$vigente->id]])
+            ->assertForbidden();
+
+        $this->actingAs($this->usuarioConPermisos(['telefonos.eliminar']))
+            ->post(route('telefonos.destroy-many'), ['ids' => [$vigente->id, $eliminado->id]])
+            ->assertSessionHasErrors('ids.1');
+
+        $this->assertNotSoftDeleted($vigente);
+    }
+
+    public function test_buscar_por_numero_encuentra_el_mismo_numero_escrito_distinto(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['telefonos.listar']));
+        Telefono::create(['numero_celular' => '71234567']);
+        Telefono::create(['numero_celular' => '7123 4567']);
+        Telefono::create(['numero_celular' => '70000001']);
+
+        $this->get(route('telefonos.index', ['filtro' => 'numero', 'search' => '71234567']))
+            ->assertInertia(fn (Assert $pagina) => $pagina->where('telefonos.total', 2));
+    }
+
     public function test_busca_telefonos_por_imei(): void
     {
         $this->actingAs($this->usuarioConPermisos(['telefonos.listar']));

@@ -24,6 +24,7 @@ use App\Http\Controllers\RegistroCriminalController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\TelefonoController;
+use App\Http\Controllers\TelefonoRepetidoController;
 use App\Http\Controllers\TipoArticuloController;
 use App\Http\Controllers\TipoMandamientoController;
 use App\Http\Controllers\UserController;
@@ -129,8 +130,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/telefonos', [TelefonoController::class, 'store'])->name('telefonos.store')->middleware('permission:telefonos.crear');
     Route::get('/telefonos/{telefono}', [TelefonoController::class, 'show'])->whereNumber('telefono')->name('telefonos.show')->middleware('permission:telefonos.ver');
     Route::match(['put', 'patch'], '/telefonos/{telefono}', [TelefonoController::class, 'update'])->whereNumber('telefono')->name('telefonos.update')->middleware('permission:telefonos.editar');
+    Route::post('/telefonos-eliminar-seleccionados', [TelefonoController::class, 'destroyMany'])->name('telefonos.destroy-many')->middleware('permission:telefonos.eliminar');
     Route::delete('/telefonos/{telefono}', [TelefonoController::class, 'destroy'])->whereNumber('telefono')->name('telefonos.destroy')->middleware('permission:telefonos.eliminar');
     Route::post('/telefonos/{telefono}/vincular-persona', [TelefonoController::class, 'vincularPersona'])->whereNumber('telefono')->name('telefonos.vincular-persona')->middleware('permission:telefonos.editar');
+    // Teléfonos repetidos (D-040): comparar y unir, sólo con `telefonos.unir`.
+    Route::get('/telefonos-repetidos', [TelefonoRepetidoController::class, 'index'])->name('telefonos.repetidos.index')->middleware('permission:telefonos.unir');
+    Route::post('/telefonos-repetidos/unir-sin-conflicto', [TelefonoRepetidoController::class, 'unirSinConflicto'])->name('telefonos.repetidos.unir-sin-conflicto')->middleware('permission:telefonos.unir');
+    Route::get('/telefonos-repetidos/{telefono}', [TelefonoRepetidoController::class, 'show'])->whereNumber('telefono')->name('telefonos.repetidos.show')->middleware('permission:telefonos.unir');
+    Route::post('/telefonos-repetidos/{telefono}/unir', [TelefonoRepetidoController::class, 'unir'])->whereNumber('telefono')->name('telefonos.repetidos.unir')->middleware('permission:telefonos.unir');
     Route::get('/telefonos-imeis-search', [TelefonoController::class, 'searchTelefonos'])->name('imeis.telefonos-search')->middleware('permission:imeis.listar|imeis.crear|imeis.editar');
 
     // EREBOR › Casos (D-037)

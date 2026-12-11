@@ -194,3 +194,93 @@ export const guiaFormularioRol = () => [
     { ...GUARDAR, texto: 'Guarda el rol. Los usuarios que lo tengan ven los cambios al recargar la página.' },
 ];
 
+
+/*
+ * Teléfonos (D-040): listado con eliminación de varios a la vez, Teléfonos repetidos y el modal «Comparar y unir».
+ * Los pasos de botones que dependen de un permiso se saltan solos si el usuario no los ve.
+ */
+
+const AYUDA = { elemento: '[data-tour="ayuda"]', titulo: 'Guía', texto: 'Puede volver a ver esta guía cuando quiera con este botón.', lado: 'left' };
+
+export const guiaListadoTelefonos = () => [
+    {
+        titulo: 'Gestión de Teléfonos',
+        texto: 'Aquí están todos los números registrados, con su caso, la persona vinculada y sus IMEI. Cada búsqueda queda en la Auditoría de consultas.',
+    },
+    { elemento: '[data-tour="t-buscar"]', titulo: 'Buscar', texto: 'Escriba un número, empresa o caso. Con «Filtrar por» elige en qué dato buscar; por Número también encuentra el número escrito con espacios, guiones o +591.' },
+    { elemento: '[data-tour="t-repetidos"]', titulo: 'Teléfonos repetidos', texto: 'Abre la pantalla para revisar y unir los números que están registrados más de una vez.', lado: 'left' },
+    { elemento: '[data-tour="t-nuevo"]', titulo: 'Nuevo teléfono', texto: 'Registra un número. Si ya existe, aunque esté escrito distinto, el sistema lo rechaza.', lado: 'left' },
+    {
+        elemento: '[data-tour="t-seleccion"]',
+        titulo: 'Seleccionar varios',
+        texto: 'Marque las casillas de los teléfonos que quiere eliminar juntos. La casilla del encabezado marca o desmarca todos los de la página.',
+        lado: 'right',
+    },
+    {
+        elemento: '[data-tour="t-barra"]',
+        titulo: 'Eliminar seleccionados',
+        texto: 'Muestra cuántos marcó. «Eliminar seleccionados» pide confirmación con los números y los elimina todos juntos (hasta 100 por vez); «Quitar selección» desmarca todo.',
+        siNoExiste: {
+            titulo: 'Eliminar seleccionados',
+            texto: 'Al marcar una o más casillas aparece una barra arriba de la tabla con el botón «Eliminar seleccionados». Se pueden eliminar hasta 100 por vez; la selección se vacía al cambiar de página o de búsqueda.',
+        },
+    },
+    { elemento: '[data-tour="t-acciones"]', titulo: 'Acciones de cada teléfono', texto: 'Ver el detalle, editar o eliminar ese teléfono.', lado: 'left' },
+    AYUDA,
+];
+
+export const guiaTelefonosRepetidos = () => [
+    {
+        titulo: 'Teléfonos repetidos',
+        texto: 'Un número está repetido cuando se registró más de una vez, aunque esté escrito distinto («7123 4567», «+591 71234567»). Aquí se revisan y se unen en un solo registro.',
+    },
+    {
+        elemento: '[data-tour="r-pestanas"]',
+        titulo: 'Tres tipos de repetidos',
+        texto: '«Copias sin conflicto»: mismo número y caso, sin datos que se contradigan. «Con datos distintos»: mismo número y caso, pero algún dato no coincide. «En varios casos»: el mismo número en casos diferentes (no se unen). El número de cada pestaña es la cantidad de grupos.',
+    },
+    { elemento: '[data-tour="r-buscar"]', titulo: 'Buscar un número', texto: 'Escriba el número o una parte; no importa si lo escribe con espacios o guiones.', lado: 'left' },
+    {
+        elemento: '[data-tour="r-unir-todas"]',
+        titulo: 'Unir todas las copias',
+        texto: 'Une de una vez los grupos sin conflicto (hasta 200 por pulsación; si quedan más, avisa y se vuelve a pulsar). En cada grupo queda el registro más antiguo, completado con los datos de los demás.',
+        lado: 'left',
+    },
+    {
+        elemento: '[data-tour="r-tabla"]',
+        titulo: 'Grupos',
+        texto: 'Cada fila de la tabla es un número con su caso y la cantidad de veces que está repetido. En «Con datos distintos» también dice cuántos campos no coinciden.',
+        lado: 'top',
+    },
+    {
+        elemento: '[data-tour="r-accion"]',
+        titulo: 'Revisar y unir',
+        texto: 'Abre la comparación del grupo: los registros lado a lado para elegir o corregir cada dato antes de unirlos. En «En varios casos», «Ver repetidos» lleva al listado de Teléfonos con ese número, donde puede eliminar varios a la vez.',
+        lado: 'left',
+        siNoExiste: { titulo: 'Revisar y unir', texto: 'Cuando haya grupos en la pestaña, cada uno tendrá un botón para revisarlo y unirlo.' },
+    },
+    {
+        titulo: 'Nada se pierde',
+        texto: 'Los registros que sobran se eliminan de forma recuperable y todo queda en la Auditoría de cambios. Los IMEI de todos los registros pasan al que queda.',
+    },
+    AYUDA,
+];
+
+export const guiaUnirTelefonos = () => [
+    {
+        titulo: 'Comparar y unir',
+        texto: 'Aquí ve todos los registros repetidos del número, uno por columna, y decide qué dato queda en cada campo antes de unirlos.',
+    },
+    { elemento: '[data-tour="u-resumen"]', titulo: 'El grupo', texto: 'Número, caso y cantidad de repetidos. La etiqueta indica si hay campos con valores distintos.' },
+    { elemento: '[data-tour="u-conserva"]', titulo: 'Registro que se conserva', texto: 'Queda el registro más antiguo, con los valores que elija. Los demás se eliminan de forma recuperable al unir.' },
+    {
+        elemento: '[data-tour="u-conflicto"]',
+        titulo: 'Campos que no coinciden',
+        texto: 'Las filas resaltadas en amarillo son los campos en los que los registros dicen cosas distintas: revíselos con atención.',
+        siNoExiste: { titulo: 'Campos que no coinciden', texto: 'Este grupo no tiene campos en conflicto: los valores ya están completos con los datos de todos los registros.' },
+    },
+    { elemento: '[data-tour="u-valor"]', titulo: 'Elegir un valor', texto: 'Haga clic en el valor de un registro para usarlo. El valor elegido queda marcado en azul.' },
+    { elemento: '[data-tour="u-final"]', titulo: 'Valor final', texto: 'Lo que quedará guardado. Puede corregirlo escribiendo. El número sólo puede cambiar de formato, y la persona se elige entre las vinculadas a los registros.', lado: 'left' },
+    { elemento: '[data-tour="u-imeis"]', titulo: 'IMEIs', texto: 'Todos los IMEI de los registros pasan al registro que se conserva, sin repetirse.', lado: 'top' },
+    { elemento: '[data-tour="u-unir"]', titulo: 'Unir', texto: 'Pide confirmación y une los registros. Si alguien cambió el grupo mientras lo revisaba, avisa para volver a abrirlo.', lado: 'top' },
+];

@@ -119,6 +119,7 @@ class AuditarConsultas extends Model
         'listado_faltas_contravenciones' => 'Búsqueda en Faltas y Contravenciones',
         'listado_personas' => 'Búsqueda en Personas',
         'listado_telefonos' => 'Búsqueda en Teléfonos',
+        'listado_telefonos_repetidos' => 'Búsqueda en Teléfonos repetidos',
         'listado_imeis' => 'Búsqueda en IMEIs',
         'listado_vehiculos' => 'Búsqueda en Vehículos',
         'listado_usuarios' => 'Búsqueda en Usuarios',

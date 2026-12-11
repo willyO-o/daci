@@ -75,6 +75,8 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | — | `personas.create` | `Personas/Registrar` (`FormularioPersona`) | `personas.crear` | nuevo (D-022) |
 | — | `telefonos.create` | `Telefonos/Registrar` (`FormularioTelefono`) | `telefonos.crear` | nuevo (D-022) |
 | — | `imeis.create` | `Imeis/Registrar` (`FormularioImei`) | `imeis.crear` | nuevo (D-022) |
+| — | `telefonos.repetidos.*` | `Telefonos/Repetidos` (`ModalUnirTelefonos`) | `telefonos.unir` | nuevo (D-040) |
+| — | `telefonos.destroy-many` | `Telefonos/Index` (selección múltiple) | `telefonos.eliminar` | nuevo (D-040) |
 | — | `vehiculos.create` | `Vehiculos/Registrar` (`FormularioVehiculo`) | `vehiculos.crear` | nuevo (D-022) |
 | Botón «Nuevo Mandamiento» del dashboard | Tarjetas «Registro rápido» (mandamiento, persona, teléfono, IMEI, vehículo) | `*.crear` | 🔧 una tarjeta por módulo |
 

@@ -115,6 +115,12 @@ export const navegacion = [
                 permiso: (puede) => puede('telefonos.crear') && !puede('telefonos.listar'),
             },
             {
+                etiqueta: 'Teléfonos Repetidos',
+                icono: 'mdi mdi-call-merge',
+                ruta: 'telefonos.repetidos.index',
+                permiso: 'telefonos.unir',
+            },
+            {
                 etiqueta: 'IMEIs',
                 icono: 'mdi mdi-numeric',
                 ruta: 'imeis.index',

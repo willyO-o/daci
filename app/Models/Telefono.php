@@ -20,6 +20,22 @@ class Telefono extends Model implements AuditableContract
      */
     private const SEPARADORES = [' ', '-', '.', '(', ')'];
 
+    /**
+     * Validación de los datos del teléfono que no son el número ni el caso (formulario y unión de repetidos).
+     *
+     * @var array<string, list<string>>
+     */
+    public const REGLAS_DATOS = [
+        'persona_caso' => ['nullable', 'string', 'max:255'],
+        'empresa' => ['nullable', 'string', 'max:150'],
+        'respuesta_requerimiento' => ['nullable', 'string', 'max:255'],
+        'persona_id' => ['nullable', 'exists:persona,id'],
+        'informacion' => ['nullable', 'string', 'max:255'],
+        'callapp' => ['nullable', 'string', 'max:150'],
+        'truecall' => ['nullable', 'string', 'max:150'],
+        'uninet' => ['nullable', 'string', 'max:150'],
+    ];
+
     protected $table = 'telefono';
 
     protected $fillable = [
@@ -72,22 +88,27 @@ class Telefono extends Model implements AuditableContract
     }
 
     /**
+     * {@see normalizarNumero()} escrita en SQL, para que la base compare y agrupe igual que PHP sin cambiar lo guardado.
+     * Sólo usa funciones que tienen MariaDB y MySQL (sin referencias de `REGEXP_REPLACE`).
+     */
+    public static function sqlNumeroNormalizado(): string
+    {
+        $limpio = 'TRIM(numero_celular)';
+        foreach (self::SEPARADORES as $separador) {
+            $limpio = "REPLACE({$limpio}, '{$separador}', '')";
+        }
+
+        return "(CASE WHEN {$limpio} REGEXP '^([+]|00)?591[0-9]{7,8}$' "
+            ."THEN RIGHT({$limpio}, CHAR_LENGTH({$limpio}) - LOCATE('591', {$limpio}) - 2) ELSE {$limpio} END)";
+    }
+
+    /**
      * Teléfonos con el mismo número que `$numero` según {@see normalizarNumero()}, aunque estén escritos distinto
-     * («7123 4567», «+591 71234567»). La comparación la hace la base, sin cambiar lo guardado.
+     * («7123 4567», «+591 71234567»).
      */
     public function scopeConNumero(Builder $consulta, string $numero): Builder
     {
-        $normalizado = static::normalizarNumero($numero);
-        $variantes = preg_match('/^\d{7,8}$/', $normalizado) === 1
-            ? [$normalizado, '591'.$normalizado, '+591'.$normalizado, '00591'.$normalizado]
-            : [$normalizado];
-
-        $columna = 'numero_celular';
-        foreach (self::SEPARADORES as $separador) {
-            $columna = "REPLACE({$columna}, '{$separador}', '')";
-        }
-
-        return $consulta->whereRaw("{$columna} IN (".implode(', ', array_fill(0, count($variantes), '?')).')', $variantes);
+        return $consulta->whereRaw(static::sqlNumeroNormalizado().' = ?', [static::normalizarNumero($numero)]);
     }
 
     /**

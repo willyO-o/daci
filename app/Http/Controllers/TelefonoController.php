@@ -10,19 +10,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TelefonoController extends Controller
 {
-    /**
-     * @var list<string>
-     */
-    private const CAMPOS = [
-        'numero_celular', 'persona_caso', 'empresa', 'respuesta_requerimiento', 'persona_id', 'informacion',
-        'callapp', 'truecall', 'uninet',
-    ];
-
     public function index(Request $request): Response
     {
         $telefonos = Telefono::query()
@@ -76,6 +70,28 @@ class TelefonoController extends Controller
         return back()->with('success', 'Teléfono eliminado correctamente.');
     }
 
+    /**
+     * Elimina varios teléfonos a la vez (selección del listado, hasta una página). Igual que eliminar uno: queda
+     * `deleted_at` y cada uno en la Auditoría de cambios. Todo o nada.
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'ids' => ['required', 'array', 'max:100'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('telefono', 'id')->whereNull('deleted_at')],
+        ], [
+            'ids.required' => 'Seleccione al menos un teléfono.',
+            'ids.max' => 'Puede eliminar hasta 100 teléfonos a la vez.',
+            'ids.*.exists' => 'Alguno de los teléfonos seleccionados ya fue eliminado: actualice el listado.',
+        ]);
+
+        $eliminados = DB::transaction(fn () => Telefono::query()->whereKey($datos['ids'])->lockForUpdate()->get()
+            ->each(fn (Telefono $telefono) => $telefono->delete())
+            ->count());
+
+        return back()->with('success', $eliminados === 1 ? 'Se eliminó 1 teléfono.' : "Se eliminaron {$eliminados} teléfonos.");
+    }
+
     public function vincularPersona(Request $request, Telefono $telefono): RedirectResponse
     {
         $datos = $request->validate(['persona_id' => ['required', 'exists:persona,id']], ['persona_id.required' => 'Seleccione una persona.']);
@@ -117,20 +133,13 @@ class TelefonoController extends Controller
     {
         return $request->validate([
             'numero_celular' => ['required', 'string', 'max:25', $this->reglaNumeroNoRepetido($telefono)],
-            'persona_caso' => ['nullable', 'string', 'max:255'],
             'id_caso' => Caso::reglaId(),
-            'empresa' => ['nullable', 'string', 'max:150'],
-            'respuesta_requerimiento' => ['nullable', 'string', 'max:255'],
-            'persona_id' => ['nullable', 'exists:persona,id'],
-            'informacion' => ['nullable', 'string', 'max:255'],
-            'callapp' => ['nullable', 'string', 'max:150'],
-            'truecall' => ['nullable', 'string', 'max:150'],
-            'uninet' => ['nullable', 'string', 'max:150'],
+            ...Telefono::REGLAS_DATOS,
         ], [
             'id_caso.exists' => 'El caso elegido ya no existe.',
         ], [
             'numero_celular' => 'número celular',
-        ]) + array_fill_keys(self::CAMPOS, null);
+        ]) + array_fill_keys(['numero_celular', ...array_keys(Telefono::REGLAS_DATOS)], null);
     }
 
     /**
@@ -166,13 +175,25 @@ class TelefonoController extends Controller
         };
     }
 
+    /**
+     * Por número: lo escrito tal cual y, además, el número sin espacios, guiones ni `+591`, para que «71234567» también
+     * encuentre «7123 4567» (así «Ver repetidos» muestra todos los registros del número).
+     */
+    private function buscarNumero(Builder $consulta, string $como, string $texto): Builder
+    {
+        $normalizado = str_replace(['%', '_'], '', Telefono::normalizarNumero($texto));
+
+        return $consulta->where('numero_celular', 'like', $como)
+            ->when($normalizado !== '', fn (Builder $q) => $q->orWhereRaw(Telefono::sqlNumeroNormalizado().' LIKE ?', ["%{$normalizado}%"]));
+    }
+
     private function buscar(Builder $consulta, ?string $filtro, string $texto): void
     {
         $como = '%'.str_replace('%', ' ', $texto).'%';
 
-        $consulta->where(function (Builder $q) use ($filtro, $como) {
+        $consulta->where(function (Builder $q) use ($filtro, $como, $texto) {
             match ($filtro) {
-                'numero' => $q->where('numero_celular', 'like', $como),
+                'numero' => $this->buscarNumero($q, $como, $texto),
                 'imei' => $q->whereHas('imeis', fn (Builder $i) => $i->where('imei', 'like', $como)),
                 'ci_persona' => $q->whereHas('persona', fn (Builder $p) => $p->where('ci', 'like', $como)),
                 'nombre_persona' => $q->whereHas('persona', fn (Builder $p) => $p->whereRaw("CONCAT(COALESCE(nombres, ''), ' ', COALESCE(apellidos, '')) LIKE ?", [$como])),

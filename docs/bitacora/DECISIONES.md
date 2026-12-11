@@ -598,3 +598,21 @@ de teléfonos eliminados no se recrean. La importación salta los repetidos y lo
 unir los duplicados existentes (pueden ser de casos distintos; decide el usuario); índice único (no se agregan índices).
 
 Detalle: `2026-12-10-telefonos-sin-duplicados.md`. Pruebas: +6.
+
+## D-040 · Teléfonos repetidos: comparar y unir (2026-12-10)
+
+**Pedido:** opción 2 de `PROPUESTA-TELEFONOS-DUPLICADOS.md`: el administrador compara las filas repetidas y corrige.
+
+**Decisión:** pantalla Teléfonos › Teléfonos repetidos (permiso `telefonos.unir`, sólo administrador al inicio). Un
+grupo es el mismo número normalizado en el mismo caso. Los grupos sin datos en conflicto se unen de a uno o todos
+juntos (lotes de 200); los que tienen datos distintos se comparan campo por campo; el mismo número en varios casos sólo
+se muestra. Unir conserva la fila más antigua, le pasa los IMEI y elimina las demás de forma recuperable.
+
+**Descartado:** unir los números de casos distintos (se perdería el vínculo con el caso; requeriría la tabla
+`telefono_caso`, opción 3); elegir cuál fila se conserva (da igual: se elige cada valor y la más antigua mantiene la
+historia); un comando de consola que una todo sin revisar.
+
+Después, a pedido del usuario: «repetidos» en lugar de «filas» en la pantalla, y en Teléfonos selección múltiple para
+eliminar varios a la vez (`telefonos.eliminar`, hasta 100, todo o nada).
+
+Detalle: `2026-12-10-telefonos-repetidos.md`. Pruebas: +10.
