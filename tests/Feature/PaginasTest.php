@@ -50,6 +50,7 @@ class PaginasTest extends TestCase
             'auditoria consultas' => ['auditar-consultas.index', 'AuditarConsultas/Index'],
             'auditoria cambios' => ['auditorias.index', 'Auditorias/Index'],
             'plantilla de la ficha' => ['plantilla-ficha.edit', 'PlantillaFicha/Editar'],
+            'reconocimiento por fotografia' => ['registro-criminal.reconocimiento', 'RegistroCriminal/Reconocimiento'],
         ];
     }
 

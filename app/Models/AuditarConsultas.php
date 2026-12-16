@@ -144,6 +144,8 @@ class AuditarConsultas extends Model
         'detalle_caso' => 'Detalle de caso',
         'detalle_evidencia' => 'Detalle de evidencia',
         'exportar_reporte' => 'Exportación de reporte',
+        'reconocimiento_fotografico' => 'Reconocimiento por fotografía (búsqueda)',
+        'reconocimiento_registrado' => 'Reconocimiento por fotografía registrado',
     ];
 
     /**
@@ -222,6 +224,36 @@ class AuditarConsultas extends Model
     public static function registrarExportacion(User $usuario, string $tipo, int $registros): void
     {
         rescue(fn () => self::crear($usuario, 'exportar_reporte', ['reporte' => $tipo], $registros));
+    }
+
+    /**
+     * Reconocimiento por fotografía: el registro reconocido, quién lo reconoció, el caso y las observaciones. La
+     * búsqueda de la que salió va en `consulta` (no en `identificador`: esa columna señala la búsqueda a la que se suman
+     * los detalles abiertos). Siempre se registra y, si falla, falla la petición: es la constancia que pidió el usuario.
+     *
+     * @param  array{reconocido_por?: ?string, cud?: ?string, observaciones?: ?string, identificador?: ?string}  $datos
+     */
+    public static function registrarReconocimiento(User $usuario, RegistroCriminal $registro, array $datos): void
+    {
+        $persona = $registro->persona;
+
+        $criterios = array_filter([
+            'registro' => class_basename($registro),
+            'id' => $registro->getKey(),
+            'nro_registro' => $registro->nro_registro,
+            'persona' => $persona ? trim("{$persona->nombres} {$persona->apellidos}") : null,
+            'ci' => $persona?->ci,
+            'reconocido_por' => $datos['reconocido_por'] ?? null,
+            'cud' => $datos['cud'] ?? null,
+            'observaciones' => $datos['observaciones'] ?? null,
+            'consulta' => $datos['identificador'] ?? null,
+        ], fn ($valor) => filled($valor));
+
+        self::crear($usuario, 'reconocimiento_registrado', $criterios, 1, [[
+            'id' => $registro->getKey(),
+            'fecha_acceso' => now()->toDateTimeString(),
+            'modulo' => $registro::class,
+        ]]);
     }
 
     /**

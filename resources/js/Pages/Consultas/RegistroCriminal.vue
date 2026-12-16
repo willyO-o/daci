@@ -5,6 +5,7 @@ import BaseModal from '@/Components/Ui/BaseModal.vue';
 import BotonAyuda from '@/Components/Ui/BotonAyuda.vue';
 import ListaInfinita from '@/Components/Ui/ListaInfinita.vue';
 import VisorImagenes from '@/Components/Ui/VisorImagenes.vue';
+import BuscadorRegistros from '@/Components/RegistroCriminal/BuscadorRegistros.vue';
 import DetalleRegistro from '@/Components/RegistroCriminal/DetalleRegistro.vue';
 import TarjetaRegistro from '@/Components/RegistroCriminal/TarjetaRegistro.vue';
 import { useCargaInfinita } from '@/Composables/useCargaInfinita';
@@ -12,14 +13,19 @@ import { useNotificacion } from '@/Composables/useNotificacion';
 import { useTour } from '@/Composables/useTour';
 import { useVistaGuardada } from '@/Composables/useVistaGuardada';
 import { guiaConsultaRegistros } from '@/Utils/guias';
-import { FILTROS_REGISTRO } from '@/Utils/registroCriminal';
+import { MINIMO_CONSULTA, busquedaCompleta } from '@/Utils/registroCriminal';
 import { http } from '@/Utils/http';
 import { nuevoIdentificador } from '@/Utils/uuid';
 
 /**
- * Consulta de registro criminal: filtro obligatorio y al menos 4 caracteres. Cada búsqueda nueva y los detalles
- * que se abran quedan en la Auditoría de consultas.
+ * Consulta de registro criminal: filtro obligatorio con su valor completo (4 caracteres en los de texto). Cada
+ * búsqueda nueva y los detalles que se abran quedan en la Auditoría de consultas.
  */
+const props = defineProps({
+    /** Filtros de «Filtrar por» (`BuscadorRegistros::paraVista()`). */
+    filtrosBusqueda: { type: Array, required: true },
+});
+
 const { errorDeRespuesta } = useNotificacion();
 
 // Guía de la pantalla: sólo se abre con el ícono de ayuda.
@@ -34,16 +40,17 @@ const vista = useVistaGuardada('registroCriminalViewMode');
 
 const lista = useCargaInfinita(() => route('consultas.registro-criminal'), () => ({ ...consultados, identificador: identificador.value }));
 
-const valido = computed(() => filtros.filtro !== '' && filtros.search.trim().length >= 4);
+// Filtro elegido y valor completo: 4 caracteres en los de texto; en los demás, una opción, un rango o una fecha.
+const valido = computed(() => filtros.filtro !== '' && busquedaCompleta(props.filtrosBusqueda, filtros.filtro, filtros.search, MINIMO_CONSULTA));
 
 const buscar = () => {
     if (!valido.value) {
         return;
     }
-    const nuevo = consultados.filtro !== filtros.filtro || consultados.search !== filtros.search;
+    const nuevo = consultados.filtro !== filtros.filtro || consultados.search !== filtros.search.trim();
     if (nuevo) {
         consultados.filtro = filtros.filtro;
-        consultados.search = filtros.search;
+        consultados.search = filtros.search.trim();
         identificador.value = nuevoIdentificador();
     }
     buscado.value = true;
@@ -83,18 +90,17 @@ const verImagenes = (rutas) => {
 
         <div class="card">
             <div class="card-header">
-                <form class="row g-2 align-items-center" @submit.prevent="buscar">
-                    <div class="col-lg-4">
-                        <div class="input-group">
-                            <input v-model="filtros.search" type="search" class="form-control" placeholder="Buscar registro..." aria-label="Buscar registro" data-tour="texto">
-                            <button type="submit" class="btn btn-primary" :disabled="!valido" data-tour="buscar"><i class="ri-search-line" /> Buscar</button>
-                        </div>
-                    </div>
-                    <div class="col-lg-3">
-                        <select v-model="filtros.filtro" class="form-select" aria-label="Filtrar por" data-tour="filtro">
-                            <option value="">Filtrar por</option>
-                            <option v-for="filtro in FILTROS_REGISTRO" :key="filtro.valor" :value="filtro.valor">{{ filtro.etiqueta }}</option>
-                        </select>
+                <form class="row g-2 align-items-start" @submit.prevent="buscar">
+                    <div class="col-xl-8 col-lg-9">
+                        <BuscadorRegistros
+                            v-model:filtro="filtros.filtro"
+                            v-model:search="filtros.search"
+                            :grupos="filtrosBusqueda"
+                        >
+                            <template #boton>
+                                <button type="submit" class="btn btn-primary" :disabled="!valido" data-tour="buscar"><i class="ri-search-line" /> Buscar</button>
+                            </template>
+                        </BuscadorRegistros>
                     </div>
                     <div class="col-lg-auto ms-lg-auto">
                         <div class="btn-group" role="group" aria-label="Vista" data-tour="vista">
@@ -112,7 +118,7 @@ const verImagenes = (rutas) => {
             </ListaInfinita>
             <div v-else class="card-body text-center text-muted py-5">
                 <i class="ri-file-search-line fs-1 d-block mb-2" />
-                Elija un filtro y escriba al menos 4 caracteres para consultar.
+                Elija un filtro y escriba lo que busca (al menos 4 caracteres en los de texto) para consultar.
             </div>
         </div>
 

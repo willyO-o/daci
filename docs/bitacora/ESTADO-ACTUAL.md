@@ -64,6 +64,19 @@ administrador una las copias y compare y corrija los grupos con datos distintos;
 se muestra. Permiso nuevo `telefonos.unir` (en producción: `php artisan acceso:sincronizar`). En Teléfonos se pueden
 seleccionar varios y eliminarlos juntos (`telefonos.eliminar`). Las tres pantallas tienen guía paso a paso. 234 pruebas.
 
+2026-12-16: **«Filtrar por» ampliado** en el listado y la consulta de Registro Criminal y de Faltas y Contravenciones
+(D-043): se mantienen los 12 filtros anteriores y se suman edad por rango, nacionalidad, género, estado civil,
+ocupación, lugar de nacimiento, domicilio, padre o madre, Nro. de registro, división, especialidad, modus operandi,
+zonas de operación, características particulares, rasgos y observaciones. Una sola lista blanca
+(`BuscadorRegistros`) para los dos módulos. Sin cambios de esquema ni de permisos. 275 pruebas.
+
+2026-12-16: **Reconocimiento por fotografía** (D-044), en el menú EREBOR debajo de Registro Criminal: tabla de
+registros con sus fotos frontal y de perfil, filtrada con el mismo «Filtrar por» más sexo, edad y «sólo con
+fotografía»; panel con las fotos en grande y las señas, y «Registrar Reconocimiento» (quién reconoce, CUD,
+observaciones). Sin tabla nueva: búsquedas y reconocimientos quedan en la Auditoría de consultas. Permiso nuevo
+`registro_criminal.reconocimiento` (administrador, técnico DACI y consultor DACI; en producción:
+`php artisan acceso:sincronizar`). 285 pruebas.
+
 ## Módulos
 
 | Módulo | Estado |

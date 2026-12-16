@@ -43,7 +43,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET /mandamiento/{codigo}` | `mandamientos.showByCodigo` | `Mandamientos/Ver` | `mandamientos.ver` | ✅ |
 | `GET /consultas/mandamientos` | `consultas.mandamientos` | `Consultas/Mandamientos` | `consultas.mandamientos` | 🔧 filtro «encargado» corregido (decía «encargardo») |
 | — | `consultas.mandamientos.estado` | `PATCH /consultas/mandamientos/{id}/estado` · modal `ModalEstadoMandamiento` | `consultas.mandamientos` + `mandamientos.estado` | nuevo (D-021) |
-| `GET /consultas/registro-criminal` | `consultas.registro-criminal` | `Consultas/RegistroCriminal` | `consultas.registro_criminal` | ✅ |
+| `GET /consultas/registro-criminal` | `consultas.registro-criminal` | `Consultas/RegistroCriminal` | `consultas.registro_criminal` | ✅ 🔧 «Filtrar por»: los 12 filtros anteriores + 15 nuevos (edad por rango, nacionalidad, modus operandi, zonas…) (D-043) |
 | `resource tipos-mandamientos`, `juzgados`, `delitos`, `paises`, `divisiones` (index + store) | `*.index`, `*.store` | JSON (los demás métodos estaban vacíos) | listar: sesión; alta: permiso del módulo que la usa | 🔧 alta protegida |
 | `DELETE /multimedia/{id}` | `multimedia.destroy` | JSON | `personas/mandamientos/vehiculos.editar` | 🔧 antes sin control |
 
@@ -58,6 +58,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET /personas-search`, `GET /personas-check-ci` | `personas.search`, `personas.check-ci` | JSON | sesión | ✅ |
 | `resource registro-criminal` | `registro-criminal.*` | `RegistroCriminal/Index`, `Formulario`, modal | `registro_criminal.*` | ✅ |
 | `GET /registro/{codigo}` | `registro-criminal.showByCodigo` | `RegistroCriminal/Ver` | `registro_criminal.ver` | ✅ |
+| — | `registro-criminal.reconocimiento` (+ `POST …/{id}/reconocimiento` `.registrar`) | `RegistroCriminal/Reconocimiento` | `registro_criminal.reconocimiento` | nuevo (D-044) |
 | `GET /registro-vista-previa/{id}` | `registro.vista-previa` | JSON + `FichaRegistro.vue` | `registro_criminal.ficha` | 🔧 la división ya no sale vacía |
 | `POST /ficha-registro`, `GET /ficha-registro/pdf/{codigo}` | `ficha-registro.store/pdf` | JSON / PDF | `registro_criminal.ficha` | 🔧 texto sin restos de HTML |
 | `resource telefonos` | `telefonos.*` | `Telefonos/Index` | `telefonos.*` | 🔧 número repetido detectado aunque esté escrito distinto (D-039) |
@@ -88,6 +89,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `registro-criminal.showByCodigo` (`/registro/{codigo}`) | `faltas-contravenciones.showByCodigo` (`/faltas-contravenciones/codigo/{codigo}`) | `faltas_contravenciones.ver` | nuevo |
 | `registro.vista-previa`, `ficha-registro.store`, `ficha-registro.pdf` | `faltas-contravenciones.vista-previa`, `.ficha.store`, `.ficha.pdf` | `faltas_contravenciones.ficha` | nuevo |
 | `consultas.registro-criminal` (auditada `consulta_registros`) | `consultas.faltas-contravenciones` (auditada `consulta_faltas_contravenciones`) | `consultas.faltas_contravenciones` | nuevo |
+| «Filtrar por» del listado y la consulta (`BuscadorRegistros`) | los mismos filtros, sobre `falta_contravencion` | — | 🔧 ampliado (D-043) |
 
 ## Importaciones y reportes
 
@@ -144,6 +146,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | Anterior | DACI | Estado |
 |---|---|---|
 | Editar registro criminal: los datos personales no se guardaban | Estado civil y ocupación se guardan en la persona; el resto, en Personas | 🔧 D-026 (también en Faltas y Contravenciones) |
+| Registro criminal: «Filtrar por» con 12 filtros de texto; «Cónyuge» sólo en el registro | 12 anteriores + 15 nuevos (texto, lista, rango de edad, fecha); «Cónyuge» y «Domicilio» también en la persona; consulta con filtro desconocido ya no busca en todo | 🔧 D-043 (2026-12-16, también en Faltas y Contravenciones) |
 
 ## Evidencias (nuevo, sin equivalente anterior)
 

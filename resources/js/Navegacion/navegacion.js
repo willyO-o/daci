@@ -82,6 +82,12 @@ export const navegacion = [
                 permiso: 'registro_criminal.listar',
             },
             {
+                etiqueta: 'Reconocimiento por Fotografía',
+                icono: 'mdi mdi-face-recognition',
+                ruta: 'registro-criminal.reconocimiento',
+                permiso: 'registro_criminal.reconocimiento',
+            },
+            {
                 etiqueta: 'Faltas y Contravenciones',
                 icono: 'mdi mdi-alert-circle-outline',
                 ruta: 'faltas-contravenciones.index',

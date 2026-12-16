@@ -70,6 +70,7 @@ final class CatalogoPermisos
                     'registro_criminal.eliminar' => 'Eliminar',
                     'registro_criminal.ficha' => 'Imprimir ficha de registro',
                     'registro_criminal.plantilla' => 'Editar la plantilla de la ficha',
+                    'registro_criminal.reconocimiento' => 'Reconocimiento por fotografía',
                 ],
             ],
             'faltas_contravenciones' => [
@@ -251,6 +252,9 @@ final class CatalogoPermisos
 
             // 2026-12-10: unir teléfonos repetidos (D-040), sólo el administrador.
             'telefonos.unir' => [self::ROL_ADMINISTRADOR],
+
+            // 2026-12-16: reconocimiento por fotografía (D-044), los roles que ya consultaban el registro criminal.
+            'registro_criminal.reconocimiento' => [self::ROL_ADMINISTRADOR, self::ROL_TECNICO_DACI, self::ROL_CONSULTOR_DACI],
         ];
     }
 

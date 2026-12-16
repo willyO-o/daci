@@ -656,3 +656,36 @@ Después, a pedido del usuario: «repetidos» en lugar de «filas» en la pantal
 eliminar varios a la vez (`telefonos.eliminar`, hasta 100, todo o nada).
 
 Detalle: `2026-12-10-telefonos-repetidos.md`. Pruebas: +10.
+
+## D-043 · «Filtrar por» ampliado en Registro Criminal y Faltas y Contravenciones (2026-12-16)
+
+**Pedido:** buscar también por nacionalidad, modus operandi, edad en rangos, zonas de operación, características
+particulares, cónyuge, nombre de los padres y cualquier otro campo; mantener los filtros anteriores.
+
+**Decisión:** una sola lista blanca (`App\Support\Antecedentes\BuscadorRegistros`) para los dos módulos, enviada a la
+pantalla; los 12 filtros anteriores conservan valor y etiqueta y se suman 15. El valor viaja siempre en `search`,
+legible para la auditoría («18-30», «Perú»). Edad = edad actual por fecha de nacimiento y, sin ella, el número de
+`edad_aproximada`. Cónyuge y domicilio se buscan en el registro y en la persona. En la consulta un filtro desconocido
+no devuelve nada.
+
+**Descartado:** columna de edad o índices nuevos (no se toca el esquema); usar sólo `edad_aproximada` (es la edad al
+registrarse y texto libre); filtros múltiples combinados (no se pidió; cambiaría la auditoría).
+
+Detalle: `2026-12-16-filtros-busqueda-registros.md`. Pruebas: +14.
+
+## D-044 · Reconocimiento por fotografía (2026-12-16)
+
+**Pedido:** pantalla «Reconocimiento por fotografía» debajo de Registro Criminal, según el modelo enviado (fotos del
+sospechoso a la izquierda, filtros y tabla de resultados con miniaturas a la derecha), con los filtros de D-043.
+
+**Decisión:** controlador propio (`ReconocimientoFotograficoController`) que reutiliza `BuscadorRegistros` y suma sexo,
+rango de edad y «sólo con fotografía» (activado por defecto). Tabla paginada en el servidor (5, 10 o 20). «Registrar
+Reconocimiento» guarda la constancia en `auditar_consultas` (módulo `reconocimiento_registrado`, con el registro,
+quién reconoce, CUD y observaciones); cada búsqueda nueva, en `reconocimiento_fotografico`, y los detalles abiertos se
+suman a ella. Permiso nuevo `registro_criminal.reconocimiento` para los roles que ya consultaban registro criminal.
+
+**Descartado:** tabla propia de reconocimientos (no se toca el esquema sin autorización; si se quiere un acta o un
+listado de reconocimientos, se propone aparte); «Tipo de delito» como lista (la especialidad es texto libre: está en
+«Filtrar por» › Especialidad / delito); incluir Faltas y Contravenciones (no se pidió).
+
+Detalle: `2026-12-16-reconocimiento-fotografia.md`. Pruebas: +10.

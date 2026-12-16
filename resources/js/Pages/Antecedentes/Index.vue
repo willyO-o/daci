@@ -1,20 +1,20 @@
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import PageHeader from '@/Components/Layout/PageHeader.vue';
 import BaseModal from '@/Components/Ui/BaseModal.vue';
 import ListaInfinita from '@/Components/Ui/ListaInfinita.vue';
 import VisorImagenes from '@/Components/Ui/VisorImagenes.vue';
+import BuscadorRegistros from '@/Components/RegistroCriminal/BuscadorRegistros.vue';
 import DetalleRegistro from '@/Components/RegistroCriminal/DetalleRegistro.vue';
 import FichaRegistro from '@/Components/RegistroCriminal/FichaRegistro.vue';
 import TarjetaRegistro from '@/Components/RegistroCriminal/TarjetaRegistro.vue';
+import { useBusquedaRegistros } from '@/Composables/useBusquedaRegistros';
 import { useCargaInfinita } from '@/Composables/useCargaInfinita';
 import { useNotificacion } from '@/Composables/useNotificacion';
 import { usePermisos } from '@/Composables/usePermisos';
 import { useVistaGuardada } from '@/Composables/useVistaGuardada';
-import { FILTROS_REGISTRO } from '@/Utils/registroCriminal';
 import { http } from '@/Utils/http';
-import { ESPERA_BUSQUEDA } from '@/Utils/espera';
 
 /**
  * Listado de Faltas y Contravenciones: el mismo de Registro Criminal, con las rutas y
@@ -22,6 +22,8 @@ import { ESPERA_BUSQUEDA } from '@/Utils/espera';
  */
 const props = defineProps({
     modulo: { type: Object, required: true },
+    /** Filtros de «Filtrar por» (`BuscadorRegistros::paraVista()`), los mismos de Registro Criminal. */
+    filtrosBusqueda: { type: Array, required: true },
 });
 
 const { puede } = usePermisos();
@@ -33,19 +35,8 @@ const lista = useCargaInfinita(() => route(props.modulo.rutas.index), () => ({ .
 
 onMounted(() => lista.reiniciar());
 
-// Igual que antes: espera ESPERA_BUSQUEDA (900 ms) y no busca con menos de 3 caracteres.
-let temporizador = null;
-watch(
-    () => filtros.search,
-    (texto) => {
-        clearTimeout(temporizador);
-        if (texto.trim() !== '' && texto.trim().length < 3) {
-            return;
-        }
-        temporizador = setTimeout(() => lista.reiniciar(), ESPERA_BUSQUEDA);
-    },
-);
-watch(() => filtros.filtro, () => filtros.search && lista.reiniciar());
+// Busca al escribir, como antes (texto desde 3 caracteres, tras una pausa); una opción o una fecha, al instante.
+useBusquedaRegistros(filtros, () => props.filtrosBusqueda, lista);
 
 const modalDetalle = ref(false);
 const detalle = ref(null);
@@ -106,18 +97,15 @@ const verImagenes = (rutas) => {
 
         <div class="card">
             <div class="card-header">
-                <div class="row g-2 align-items-center">
-                    <div class="col-lg-4">
-                        <div class="input-group">
-                            <span class="input-group-text bg-primary text-white border-primary"><i class="ri-search-line" /></span>
-                            <input v-model="filtros.search" type="search" class="form-control" :placeholder="`Buscar en ${modulo.titulo.toLowerCase()}...`" :aria-label="`Buscar en ${modulo.titulo}`">
-                        </div>
-                    </div>
-                    <div class="col-lg-3">
-                        <select v-model="filtros.filtro" class="form-select" aria-label="Filtrar por">
-                            <option value="">Filtrar por</option>
-                            <option v-for="filtro in FILTROS_REGISTRO" :key="filtro.valor" :value="filtro.valor">{{ filtro.etiqueta }}</option>
-                        </select>
+                <div class="row g-2 align-items-start">
+                    <div class="col-xl-8 col-lg-9">
+                        <BuscadorRegistros
+                            v-model:filtro="filtros.filtro"
+                            v-model:search="filtros.search"
+                            :grupos="filtrosBusqueda"
+                            :placeholder="`Buscar en ${modulo.titulo.toLowerCase()}...`"
+                            con-icono
+                        />
                     </div>
                     <div class="col-lg-auto ms-lg-auto">
                         <div class="btn-group" role="group" aria-label="Vista">

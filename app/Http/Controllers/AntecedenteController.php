@@ -13,6 +13,7 @@ use App\Models\Pais;
 use App\Models\Persona;
 use App\Models\RegistroAntecedente;
 use App\Models\Telefono;
+use App\Support\Antecedentes\BuscadorRegistros;
 use App\Support\Antecedentes\ModuloAntecedente;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,16 +62,21 @@ abstract class AntecedenteController extends Controller
         'nota_general', 'fecha_literal',
     ];
 
+    /**
+     * Filtros de «Filtrar por», compartidos por Registro Criminal y Faltas y Contravenciones.
+     */
+    public function __construct(private readonly BuscadorRegistros $buscador) {}
+
     abstract protected function modulo(): ModuloAntecedente;
 
     public function index(Request $request): JsonResponse|Response
     {
         if (! $request->wantsJson()) {
-            return Inertia::render('Antecedentes/Index', ['modulo' => $this->modulo()->paraVista()]);
+            return Inertia::render('Antecedentes/Index', ['modulo' => $this->modulo()->paraVista(), 'filtrosBusqueda' => $this->buscador->paraVista()]);
         }
 
         $consulta = $this->consulta()
-            ->when($request->filled('search'), fn (Builder $q) => $this->buscar($q, $request->input('filtro'), (string) $request->input('search')));
+            ->when($request->filled('search'), fn (Builder $q) => $this->buscador->aplicar($q, $request->input('filtro'), (string) $request->input('search')));
         $respuesta = $this->pagina($consulta, $request);
 
         $this->auditarBusqueda($request, 'listado_'.$this->modulo()->value, ['tipo_filtro' => $request->input('filtro'), 'busqueda' => $request->input('search')], (int) $respuesta->getData(true)['total']);
@@ -265,20 +271,21 @@ abstract class AntecedenteController extends Controller
     }
 
     /**
-     * Consulta: filtro obligatorio y 4 caracteres; cada búsqueda nueva queda en la Auditoría de consultas.
+     * Consulta: filtro obligatorio con su valor completo ({@see BuscadorRegistros::esConsultable()}); cada búsqueda nueva
+     * queda en la Auditoría de consultas.
      */
     public function consultar(Request $request): JsonResponse|Response
     {
         if (! $request->wantsJson()) {
-            return Inertia::render('Consultas/Antecedentes', ['modulo' => $this->modulo()->paraVista()]);
+            return Inertia::render('Consultas/Antecedentes', ['modulo' => $this->modulo()->paraVista(), 'filtrosBusqueda' => $this->buscador->paraVista()]);
         }
 
-        if (blank($request->input('filtro')) || mb_strlen((string) $request->input('search')) < 4) {
+        if (! $this->buscador->esConsultable($request->input('filtro'), $request->input('search'))) {
             return response()->json(['datos' => [], 'total' => 0, 'page' => 1, 'last_page' => 1]);
         }
 
         $consulta = $this->consulta();
-        $this->buscar($consulta, $request->input('filtro'), (string) $request->input('search'));
+        $this->buscador->aplicar($consulta, $request->input('filtro'), (string) $request->input('search'));
         $respuesta = $this->pagina($consulta, $request);
 
         if ($request->boolean('nuevo_filtro')) {
@@ -508,39 +515,6 @@ abstract class AntecedenteController extends Controller
             'vehiculos' => $persona?->vehiculos ?? [],
             'telefonos' => $persona?->telefonos ?? [],
         ];
-    }
-
-    /**
-     * Mismos filtros que Registro Criminal (lista blanca).
-     */
-    private function buscar(Builder $consulta, ?string $filtro, string $texto): void
-    {
-        $como = '%'.str_replace(' ', '%', $texto).'%';
-
-        $consulta->where(function (Builder $q) use ($filtro, $texto, $como) {
-            match ($filtro) {
-                'nombres' => $q->whereHas('persona', fn (Builder $p) => $p->whereRaw("CONCAT(COALESCE(nombres, ''), ' ', COALESCE(apellidos, '')) LIKE ?", [$como])),
-                'apellidos' => $q->whereHas('persona', fn (Builder $p) => $p->where('apellidos', 'like', $como)),
-                'alias' => $q->where('alias', 'like', $como)->orWhereHas('persona', fn (Builder $p) => $p->where('alias', 'like', $como)),
-                'ci' => $q->whereHas('persona', fn (Builder $p) => $p->where('ci', 'like', $como)),
-                'celular' => $q->where('telefono', 'like', $como)->orWhereHas('persona.telefonos', fn (Builder $t) => $t->where('numero_celular', 'like', $como)),
-                'cud' => $q->where('cud', 'like', $como),
-                'conyuge' => $q->where('nombre_conyuge', 'like', $como),
-                'padre' => $q->whereHas('persona', fn (Builder $p) => $p->where('padre', 'like', $como)),
-                'madre' => $q->whereHas('persona', fn (Builder $p) => $p->where('madre', 'like', $como)),
-                'nombre_supuesto' => $q->where('nombre_supuesto', 'like', $como),
-                'hijos' => $q->where('hijos', 'like', $como),
-                'nacimiento' => preg_match('/^\d{2}-\d{2}-\d{4}$/', $texto)
-                    ? $q->whereHas('persona', fn (Builder $p) => $p->whereDate('fecha_nacimiento', Carbon::createFromFormat('d-m-Y', $texto)->toDateString()))
-                    : $q->whereRaw('1 = 0'),
-                default => $q->whereHas('persona', fn (Builder $p) => $p->whereRaw("CONCAT(COALESCE(nombres, ''), ' ', COALESCE(apellidos, '')) LIKE ?", [$como])
-                    ->orWhere('ci', 'like', $como)
-                    ->orWhere('alias', 'like', $como)
-                    ->orWhere('telefono', 'like', $como))
-                    ->orWhere('alias', 'like', $como)
-                    ->orWhere('nombre_supuesto', 'like', $como),
-            };
-        });
     }
 
     private function vincularTelefono(Persona $persona, string $numero): void

@@ -16,10 +16,14 @@ export const guiaConsultaRegistros = (modulo) => [
     {
         elemento: '[data-tour="filtro"]',
         titulo: '1. Filtrar por',
-        texto: 'Elija primero en qué dato buscar: C.I., nombre completo, apellidos, alias, nombre supuesto, celular, CUD, padre, madre, hijos, cónyuge o fecha de nacimiento (dd-mm-aaaa).',
+        texto: 'Elija primero en qué dato buscar. Están agrupados: Persona (C.I., nombre, alias, fecha de nacimiento, edad, nacionalidad, género, estado civil, ocupación, domicilio, celular…), Familia (padre o madre, cónyuge, hijos) y Registro (número, CUD, división, especialidad, modus operandi, zonas de operación, características particulares…).',
     },
-    { elemento: '[data-tour="texto"]', titulo: '2. Texto a buscar', texto: 'Escriba lo que busca: al menos 4 caracteres. Puede escribir sólo una parte del nombre.' },
-    { elemento: '[data-tour="buscar"]', titulo: '3. Buscar', texto: 'Se habilita cuando eligió un filtro y escribió 4 caracteres o más. También puede presionar Enter.' },
+    {
+        elemento: '[data-tour="texto"]',
+        titulo: '2. Qué buscar',
+        texto: 'El campo cambia con el filtro. En los de texto escriba al menos 4 caracteres (puede ser sólo una parte). En nacionalidad, género, estado civil o división elija de la lista; en edad, un rango en años (desde, hasta o ambos); en fecha de nacimiento, la fecha.',
+    },
+    { elemento: '[data-tour="buscar"]', titulo: '3. Buscar', texto: 'Se habilita cuando eligió un filtro y completó lo que busca. También puede presionar Enter.' },
     { elemento: '[data-tour="vista"]', titulo: 'Vista', texto: 'Muestra los resultados en cuadrícula o en lista. El sistema recuerda su elección.', lado: 'left' },
     {
         elemento: '[data-tour="resultados"] [data-tour="tarjeta"]',
@@ -41,6 +45,33 @@ export const guiaConsultaRegistros = (modulo) => [
  *
  * @param {number} minimo caracteres mínimos para buscar
  */
+/** Reconocimiento por fotografía (EREBOR › Registro Criminal). */
+export const guiaReconocimientoFotografico = () => [
+    {
+        titulo: 'Reconocimiento por fotografía',
+        texto: 'Muestre a la víctima o al testigo las fotografías de frente y de perfil de los registros y deje constancia cuando reconozca a alguien. Cada búsqueda, cada detalle abierto y cada reconocimiento quedan en la Auditoría de consultas.',
+    },
+    {
+        elemento: '[data-tour="filtro"]',
+        titulo: '1. Filtrar por',
+        texto: 'Los mismos filtros de Registro Criminal: C.I., nombre, alias, nacionalidad, edad, padres, cónyuge, especialidad, modus operandi, zonas de operación, características particulares, rasgos… Sin filtro, busca por nombre, C.I. o alias.',
+    },
+    { elemento: '[data-tour="sexo"]', titulo: '2. Sexo y edad', texto: 'Acote por sexo y por un rango de edad aproximada según lo que describe quien reconoce.' },
+    { elemento: '[data-tour="con-fotos"]', titulo: 'Sólo con fotografía', texto: 'Activado, sólo muestra registros que tienen alguna foto. Desactívelo para ver todos.' },
+    { elemento: '[data-tour="aplicar"]', titulo: '3. Aplicar filtros', texto: 'Busca con todos los filtros juntos. También puede presionar Enter.' },
+    {
+        elemento: '[data-tour="fila"]',
+        titulo: 'Resultados',
+        texto: 'Haga clic en una fila (o use las flechas ↑ ↓) para ver sus fotos en grande a la izquierda.',
+        lado: 'top',
+        siNoExiste: { titulo: 'Resultados', texto: 'Aquí aparecerán los registros. Pruebe con menos filtros o desactive «Sólo con fotografía».' },
+    },
+    { elemento: '[data-tour="ver"]', titulo: 'Ver', texto: 'Abre el detalle completo del registro: otros registros, mandamientos, vehículos y teléfonos.' },
+    { elemento: '[data-tour="panel"]', titulo: 'Fotografías del sospechoso', texto: 'Las fotos de frente y de perfil, sus datos y señas particulares. Haga clic en una foto para ampliarla.', lado: 'right' },
+    { elemento: '[data-tour="registrar"]', titulo: 'Registrar reconocimiento', texto: 'Cuando la persona reconoce al sospechoso, registre quién lo reconoció, el caso y las observaciones.', lado: 'top' },
+    { elemento: '[data-tour="ayuda"]', titulo: 'Guía', texto: 'Puede volver a ver esta guía cuando quiera con este botón.', lado: 'left' },
+];
+
 export const guiaConsultaEvidencias = (minimo) => [
     {
         titulo: 'Consultar evidencias',

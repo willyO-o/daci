@@ -22,6 +22,7 @@ use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\PlantillaFichaController;
 use App\Http\Controllers\PublicacionEvidenciaController;
 use App\Http\Controllers\RecojoEvidenciaController;
+use App\Http\Controllers\ReconocimientoFotograficoController;
 use App\Http\Controllers\RegistroCriminalController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolController;
@@ -88,6 +89,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/registro-criminal/{registroCriminal}/edit', [RegistroCriminalController::class, 'edit'])->whereNumber('registroCriminal')->name('registro-criminal.edit')->middleware('permission:registro_criminal.editar');
     Route::match(['put', 'patch'], '/registro-criminal/{registroCriminal}', [RegistroCriminalController::class, 'update'])->whereNumber('registroCriminal')->name('registro-criminal.update')->middleware('permission:registro_criminal.editar');
     Route::delete('/registro-criminal/{registroCriminal}', [RegistroCriminalController::class, 'destroy'])->whereNumber('registroCriminal')->name('registro-criminal.destroy')->middleware('permission:registro_criminal.eliminar');
+    Route::get('/registro-criminal/reconocimiento', [ReconocimientoFotograficoController::class, 'index'])->name('registro-criminal.reconocimiento')->middleware('permission:registro_criminal.reconocimiento');
+    Route::post('/registro-criminal/{registroCriminal}/reconocimiento', [ReconocimientoFotograficoController::class, 'registrar'])->whereNumber('registroCriminal')->name('registro-criminal.reconocimiento.registrar')->middleware('permission:registro_criminal.reconocimiento');
     Route::get('/registro/{codigo}', [RegistroCriminalController::class, 'showByCodigo'])->name('registro-criminal.showByCodigo')->middleware('permission:registro_criminal.ver');
     Route::get('/registro-vista-previa/{registroCriminal}', [RegistroCriminalController::class, 'vistaPrevia'])->whereNumber('registroCriminal')->name('registro.vista-previa')->middleware('permission:registro_criminal.ficha');
     Route::post('/ficha-registro', [FichaRegistroController::class, 'store'])->name('ficha-registro.store')->middleware('permission:registro_criminal.ficha');

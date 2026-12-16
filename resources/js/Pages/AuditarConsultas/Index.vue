@@ -34,7 +34,23 @@ const { filtros, cargando, irAPagina } = useListado(
 
 const numero = (indice) => (props.registros.from ?? 1) + indice;
 
-const ETIQUETAS_CRITERIO = { tipo_filtro: 'Filtro', busqueda: 'Búsqueda', fecha_inicio: 'Fecha inicio', fecha_fin: 'Fecha fin' };
+const ETIQUETAS_CRITERIO = {
+    tipo_filtro: 'Filtro',
+    busqueda: 'Búsqueda',
+    fecha_inicio: 'Fecha inicio',
+    fecha_fin: 'Fecha fin',
+    // Reconocimiento por fotografía.
+    genero: 'Sexo',
+    edad: 'Edad',
+    solo_con_fotos: 'Sólo con fotografía',
+    nro_registro: 'Nro. de registro',
+    persona: 'Persona reconocida',
+    ci: 'C.I.',
+    reconocido_por: 'Reconocido por',
+    cud: 'CUD / caso',
+    observaciones: 'Observaciones',
+    consulta: 'Búsqueda (identificador)',
+};
 
 const modal = ref(false);
 const detalle = ref(null);
