@@ -9,6 +9,7 @@ use App\Models\FichaRegistroPlantilla;
 use App\Models\FotosRegistro;
 use App\Models\Persona;
 use App\Models\RegistroCriminal;
+use App\Models\Telefono;
 use Database\Seeders\PlantillaFichaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -57,6 +58,21 @@ class RegistroCriminalTest extends TestCase
         $this->assertSame('FRONTAL', $foto->tipo);
         $this->assertMatchesRegularExpression('#^registro-criminal/img_.+\.webp$#', $foto->ruta_archivo);
         Storage::disk('public')->assertExists($foto->ruta_archivo);
+    }
+
+    public function test_el_telefono_ya_registrado_se_reutiliza_en_lugar_de_duplicarse(): void
+    {
+        $this->actingAs($this->usuarioConPermisos(['registro_criminal.crear']));
+        $telefono = Telefono::create(['numero_celular' => '7654 3210']);
+        Telefono::create(['numero_celular' => '60000001'])->delete();
+        $division = Division::create(['division' => 'DIVISION HOMICIDIOS']);
+        $datos = ['fecha_registro' => '2026-02-01', 'genero' => 'MASCULINO', 'id_division' => $division->id];
+
+        $this->post(route('registro-criminal.store'), [...$datos, 'nombres' => 'JUAN', 'ci' => '8877665', 'telefono' => '76543210'])->assertSessionHasNoErrors();
+        $this->post(route('registro-criminal.store'), [...$datos, 'nombres' => 'LUIS', 'ci' => '8877666', 'telefono' => '60000001'])->assertSessionHasNoErrors();
+
+        $this->assertSame(Persona::where('ci', '8877665')->value('id'), $telefono->fresh()->persona_id);
+        $this->assertSame(2, Telefono::withTrashed()->count());
     }
 
     public function test_guardar_y_registrar_nuevo_vuelve_al_formulario(): void

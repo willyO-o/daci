@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import PageHeader from '@/Components/Layout/PageHeader.vue';
 import BaseModal from '@/Components/Ui/BaseModal.vue';
+import BotonAyuda from '@/Components/Ui/BotonAyuda.vue';
 import BuscadorRemoto from '@/Components/Ui/BuscadorRemoto.vue';
 import CampoError from '@/Components/Ui/CampoError.vue';
 import EstadoVacio from '@/Components/Ui/EstadoVacio.vue';
@@ -12,9 +13,10 @@ import FormularioTelefono from '@/Components/Telefonos/FormularioTelefono.vue';
 import { useListado } from '@/Composables/useListado';
 import { useNotificacion } from '@/Composables/useNotificacion';
 import { usePermisos } from '@/Composables/usePermisos';
+import { useTour } from '@/Composables/useTour';
 import { fecha, fechaHora, guion, nombreCompleto } from '@/Utils/formato';
 import { http } from '@/Utils/http';
-import { guiaFormularioTelefono } from '@/Utils/guias';
+import { guiaFormularioTelefono, guiaListadoTelefonos } from '@/Utils/guias';
 
 const props = defineProps({
     telefonos: { type: Object, required: true },
@@ -22,7 +24,9 @@ const props = defineProps({
 });
 
 const { puede } = usePermisos();
-const { confirmar, errorDeRespuesta } = useNotificacion();
+const { confirmar, error, errorDeRespuesta } = useNotificacion();
+const { iniciar: iniciarGuia } = useTour();
+const abrirGuia = () => iniciarGuia(guiaListadoTelefonos());
 const { filtros, cargando, irAPagina } = useListado('telefonos.index', { search: props.filtros.search ?? '', filtro: props.filtros.filtro ?? '' }, ['telefonos']);
 
 const FILTROS = [
@@ -91,20 +95,57 @@ const eliminar = async (telefono) => {
     }
 };
 
+// Selección para eliminar varios a la vez (sólo los de la página visible; al cambiar de página o de filtro se vacía).
+const seleccion = ref([]);
+const eliminandoVarios = ref(false);
+const idsPagina = computed(() => props.telefonos.data.map((telefono) => telefono.id));
+const todosSeleccionados = computed(() => idsPagina.value.length > 0 && idsPagina.value.every((id) => seleccion.value.includes(id)));
+const algunoSeleccionado = computed(() => seleccion.value.length > 0 && !todosSeleccionados.value);
+const alternarTodos = () => {
+    seleccion.value = todosSeleccionados.value ? [] : [...idsPagina.value];
+};
+watch(idsPagina, (ids) => {
+    seleccion.value = seleccion.value.filter((id) => ids.includes(id));
+});
+
+const eliminarSeleccionados = async () => {
+    const elegidos = props.telefonos.data.filter((telefono) => seleccion.value.includes(telefono.id));
+    const numeros = elegidos.slice(0, 5).map((telefono) => telefono.numero_celular).join(', ') + (elegidos.length > 5 ? '…' : '');
+    const ok = await confirmar({
+        titulo: elegidos.length === 1 ? '¿Eliminar 1 teléfono?' : `¿Eliminar ${elegidos.length} teléfonos?`,
+        texto: `${numeros}. Esta acción no se puede deshacer.`,
+        confirmar: 'Sí, eliminar',
+        peligro: true,
+    });
+
+    if (ok) {
+        router.post(route('telefonos.destroy-many'), { ids: seleccion.value }, {
+            preserveScroll: true,
+            preserveState: true,
+            onStart: () => (eliminandoVarios.value = true),
+            onFinish: () => (eliminandoVarios.value = false),
+            onSuccess: () => (seleccion.value = []),
+            onError: (errores) => error(Object.values(errores)[0]),
+        });
+    }
+};
+
 const urlPersona = computed(() => (detalle.value?.persona && route().has('personas.show') ? route('personas.show', detalle.value.persona.id) : null));
 </script>
 
 <template>
     <div>
         <PageHeader titulo="Gestión de Teléfonos" :migas="[{ etiqueta: 'Teléfonos' }]">
-            <template v-if="puede('telefonos.crear')" #acciones>
-                <button type="button" class="btn btn-primary" @click="abrirNuevo"><i class="ri-add-line align-middle me-1" /> Nuevo Teléfono</button>
+            <template #acciones>
+                <BotonAyuda @click="abrirGuia" />
+                <Link v-if="puede('telefonos.unir')" :href="route('telefonos.repetidos.index')" class="btn btn-soft-secondary" data-tour="t-repetidos"><i class="mdi mdi-call-merge align-middle me-1" /> Repetidos</Link>
+                <button v-if="puede('telefonos.crear')" type="button" class="btn btn-primary" data-tour="t-nuevo" @click="abrirNuevo"><i class="ri-add-line align-middle me-1" /> Nuevo Teléfono</button>
             </template>
         </PageHeader>
 
         <div class="card">
             <div class="card-header">
-                <div class="row g-2">
+                <div class="row g-2" data-tour="t-buscar">
                     <div class="col-md-4">
                         <div class="input-group">
                             <span class="input-group-text bg-primary text-white border-primary"><i class="ri-search-line" /></span>
@@ -120,10 +161,28 @@ const urlPersona = computed(() => (detalle.value?.persona && route().has('person
                 </div>
             </div>
             <div class="card-body">
+                <div v-if="seleccion.length" class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2" role="status" data-tour="t-barra">
+                    <span class="cifra"><strong>{{ seleccion.length }}</strong> {{ seleccion.length === 1 ? 'teléfono seleccionado' : 'teléfonos seleccionados' }}</span>
+                    <button type="button" class="btn btn-sm btn-danger ms-auto" :disabled="eliminandoVarios" @click="eliminarSeleccionados">
+                        <i class="align-bottom me-1" :class="eliminandoVarios ? 'ri-loader-4-line' : 'ri-delete-bin-fill'" /> {{ eliminandoVarios ? 'Eliminando…' : 'Eliminar seleccionados' }}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light" :disabled="eliminandoVarios" @click="seleccion = []">Quitar selección</button>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
+                                <th v-if="puede('telefonos.eliminar')" class="columna-seleccion" data-tour="t-seleccion">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        :checked="todosSeleccionados"
+                                        :indeterminate="algunoSeleccionado"
+                                        :disabled="cargando || !telefonos.data.length"
+                                        aria-label="Seleccionar todos los teléfonos de la página"
+                                        @change="alternarTodos"
+                                    >
+                                </th>
                                 <th>#</th>
                                 <th>Número Celular</th>
                                 <th>Persona del Caso</th>
@@ -135,9 +194,12 @@ const urlPersona = computed(() => (detalle.value?.persona && route().has('person
                             </tr>
                         </thead>
                         <tbody>
-                            <FilasCargando v-if="cargando" :columnas="8" />
+                            <FilasCargando v-if="cargando" :columnas="puede('telefonos.eliminar') ? 9 : 8" />
                             <template v-else>
-                                <tr v-for="(telefono, indice) in telefonos.data" :key="telefono.id">
+                                <tr v-for="(telefono, indice) in telefonos.data" :key="telefono.id" :class="{ 'table-active': seleccion.includes(telefono.id) }">
+                                    <td v-if="puede('telefonos.eliminar')" class="columna-seleccion">
+                                        <input v-model="seleccion" class="form-check-input" type="checkbox" :value="telefono.id" :aria-label="`Seleccionar el teléfono ${telefono.numero_celular}`">
+                                    </td>
                                     <td class="text-muted">{{ numero(indice) }}</td>
                                     <td>
                                         <span class="fw-bold cifra">{{ telefono.numero_celular }}</span>
@@ -164,7 +226,7 @@ const urlPersona = computed(() => (detalle.value?.persona && route().has('person
                                         <small v-else class="text-muted">Sin IMEIs</small>
                                     </td>
                                     <td class="cifra text-nowrap">{{ fecha(telefono.created_at) }}</td>
-                                    <td class="text-center">
+                                    <td class="text-center" :data-tour="indice === 0 ? 't-acciones' : null">
                                         <div class="d-flex gap-2 justify-content-center">
                                             <button type="button" class="btn btn-sm btn-soft-secondary" title="Ver detalles" @click="verDetalle(telefono)"><i class="ri-eye-fill align-bottom" /></button>
                                             <button v-if="puede('telefonos.editar')" type="button" class="btn btn-sm btn-soft-secondary" title="Editar" @click="abrirEditar(telefono)"><i class="ri-pencil-fill align-bottom" /></button>
@@ -243,3 +305,9 @@ const urlPersona = computed(() => (detalle.value?.persona && route().has('person
         </BaseModal>
     </div>
 </template>
+
+<style scoped>
+.columna-seleccion {
+    width: 2.5rem;
+}
+</style>

@@ -103,6 +103,7 @@ final class CatalogoPermisos
                     'telefonos.crear' => 'Registrar',
                     'telefonos.editar' => 'Editar y vincular persona',
                     'telefonos.eliminar' => 'Eliminar',
+                    'telefonos.unir' => 'Comparar y unir repetidos',
                 ],
             ],
             'imeis' => [
@@ -247,6 +248,9 @@ final class CatalogoPermisos
 
             // 2026-11-03: importación masiva de evidencias (D-040), sólo el administrador.
             'importar.evidencias' => [self::ROL_ADMINISTRADOR],
+
+            // 2026-12-10: unir teléfonos repetidos (D-040), sólo el administrador.
+            'telefonos.unir' => [self::ROL_ADMINISTRADOR],
         ];
     }
 

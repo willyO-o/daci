@@ -60,7 +60,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | `GET /registro/{codigo}` | `registro-criminal.showByCodigo` | `RegistroCriminal/Ver` | `registro_criminal.ver` | ✅ |
 | `GET /registro-vista-previa/{id}` | `registro.vista-previa` | JSON + `FichaRegistro.vue` | `registro_criminal.ficha` | 🔧 la división ya no sale vacía |
 | `POST /ficha-registro`, `GET /ficha-registro/pdf/{codigo}` | `ficha-registro.store/pdf` | JSON / PDF | `registro_criminal.ficha` | 🔧 texto sin restos de HTML |
-| `resource telefonos` | `telefonos.*` | `Telefonos/Index` | `telefonos.*` | ✅ |
+| `resource telefonos` | `telefonos.*` | `Telefonos/Index` | `telefonos.*` | 🔧 número repetido detectado aunque esté escrito distinto (D-039) |
 | `POST /telefonos/{id}/vincular-persona` | `telefonos.vincular-persona` | Inertia | `telefonos.editar` | ✅ |
 | `POST /telefonos/{id}/agregar-imei` | `telefonos.agregar-imei` | — | — | ➖ código muerto: columna `imeis_asociados` inexistente, botón oculto |
 | `GET /telefonos-imeis-search` | `imeis.telefonos-search` | JSON (máx. 30) | `imeis.listar|crear|editar` | 🔧 acotado |
@@ -75,6 +75,8 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 | — | `personas.create` | `Personas/Registrar` (`FormularioPersona`) | `personas.crear` | nuevo (D-022) |
 | — | `telefonos.create` | `Telefonos/Registrar` (`FormularioTelefono`) | `telefonos.crear` | nuevo (D-022) |
 | — | `imeis.create` | `Imeis/Registrar` (`FormularioImei`) | `imeis.crear` | nuevo (D-022) |
+| — | `telefonos.repetidos.*` | `Telefonos/Repetidos` (`ModalUnirTelefonos`) | `telefonos.unir` | nuevo (D-040) |
+| — | `telefonos.destroy-many` | `Telefonos/Index` (selección múltiple) | `telefonos.eliminar` | nuevo (D-040) |
 | — | `vehiculos.create` | `Vehiculos/Registrar` (`FormularioVehiculo`) | `vehiculos.crear` | nuevo (D-022) |
 | Botón «Nuevo Mandamiento» del dashboard | Tarjetas «Registro rápido» (mandamiento, persona, teléfono, IMEI, vehículo) | `*.crear` | 🔧 una tarjeta por módulo |
 
@@ -93,7 +95,7 @@ Leyenda: ✅ migrado igual · 🔧 migrado con corrección · ➖ no se migra (c
 |---|---|---|---|---|
 | `GET/POST /mandamientos/importar` | `importar.mandamientos.*` | `Importar/Mandamientos` | `importar.mandamientos` | ✅ |
 | `GET/POST /personas/importar`, `GET …/plantilla` | `personas.importar.*` | `Importar/Personas` (oculto en el menú, como antes) | `importar.personas` | 🔧 detecta el delimitador |
-| `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número |
+| `GET/POST /telefonos/importar`, `POST /imeis/importar` | `telefonos.importar.*`, `imeis.importar.store` | `Importar/Telefonos` (pestañas) | `importar.telefonos` | 🔧 ignora filas sin número; salta e informa números ya registrados (D-039) |
 | `GET/POST /vehiculos/importar`, `POST …/carguios/importar`, `POST …/inspecciones/importar` | `vehiculos.*.importar.*` | `Importar/Vehiculos` (pestañas) | `importar.vehiculos` | ✅ |
 | (nuevo) `GET/POST /evidencias/importar`, `GET …/plantilla` | `evidencias.importar.*` | `Importar/Evidencias` | `importar.evidencias` | ✅ D-040 |
 | (nuevo) Reporte de vehículos | `reportes.exportar?tipo=vehiculos` | `Reportes/Index` (tarjeta Vehículos) | `reportes.exportar` | ✅ D-042 |

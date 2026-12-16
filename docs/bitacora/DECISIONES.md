@@ -94,8 +94,8 @@ una vía de XSS. `App\Support\AccesosConsultados` devuelve descripción y URL po
 
 ## D-015 · Comportamientos heredados que se CONSERVAN a propósito
 
-- La importación de teléfonos crea un registro por fila aunque el número exista (no hay índice único en la base y
-  así trabajaba el sistema anterior). A revisar con el usuario.
+- ~~La importación de teléfonos crea un registro por fila aunque el número exista (no hay índice único en la base y
+  así trabajaba el sistema anterior). A revisar con el usuario.~~ Reemplazado por D-039 (2026-12-10).
 - Al reemplazar el acta de ejecución de un mandamiento, la anterior no se borra (el anterior buscaba por
   `tipo_archivo` y nunca la encontraba); se muestra la más reciente.
 - Los mandamientos cuya persona está eliminada no aparecen en listados ni detalle (filtro de `getMandamientos`).
@@ -624,3 +624,35 @@ Detalle: `2026-11-03-consulta-evidencias.md`.
 personas agrupadas por tipo en columnas fijas (RUAT, BSISA, SOAT, ANH, ITB) y un resumen de carguíos e inspecciones
 (conteo y último). **Descartado:** una fila por vinculación (repetiría el vehículo) y exportar los carguíos completos
 aquí (ya se importan aparte y pueden ser muchos).
+
+## D-039 · Teléfonos sin duplicados (2026-12-10)
+
+**Pedido:** al registrar un número nuevo, verificar que no exista antes.
+
+**Decisión:** una sola regla de comparación (`Telefono::normalizarNumero`: sin espacios, guiones, puntos, paréntesis
+ni `+591`) aplicada en el formulario, las importaciones de teléfonos e IMEIs y el campo teléfono de Registro criminal
+y Antecedentes. El número se guarda como se escribió; la base compara con `REPLACE` (sin índices nuevos). Los números
+de teléfonos eliminados no se recrean. La importación salta los repetidos y los informa (reemplaza D-015).
+
+**Descartado:** guardar el número normalizado (alteraría lo que escribe el usuario y textos con varios números);
+unir los duplicados existentes (pueden ser de casos distintos; decide el usuario); índice único (no se agregan índices).
+
+Detalle: `2026-12-10-telefonos-sin-duplicados.md`. Pruebas: +6.
+
+## D-040 · Teléfonos repetidos: comparar y unir (2026-12-10)
+
+**Pedido:** opción 2 de `PROPUESTA-TELEFONOS-DUPLICADOS.md`: el administrador compara las filas repetidas y corrige.
+
+**Decisión:** pantalla Teléfonos › Teléfonos repetidos (permiso `telefonos.unir`, sólo administrador al inicio). Un
+grupo es el mismo número normalizado en el mismo caso. Los grupos sin datos en conflicto se unen de a uno o todos
+juntos (lotes de 200); los que tienen datos distintos se comparan campo por campo; el mismo número en varios casos sólo
+se muestra. Unir conserva la fila más antigua, le pasa los IMEI y elimina las demás de forma recuperable.
+
+**Descartado:** unir los números de casos distintos (se perdería el vínculo con el caso; requeriría la tabla
+`telefono_caso`, opción 3); elegir cuál fila se conserva (da igual: se elige cada valor y la más antigua mantiene la
+historia); un comando de consola que una todo sin revisar.
+
+Después, a pedido del usuario: «repetidos» en lugar de «filas» en la pantalla, y en Teléfonos selección múltiple para
+eliminar varios a la vez (`telefonos.eliminar`, hasta 100, todo o nada).
+
+Detalle: `2026-12-10-telefonos-repetidos.md`. Pruebas: +10.
